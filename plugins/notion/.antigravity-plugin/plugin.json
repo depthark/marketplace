@@ -1,0 +1,26 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "notion",
+  "displayName": "Notion Desktop",
+  "version": "1.0.0",
+  "description": "Read and edit a Notion workspace through the Notion desktop app with Computer Use, plus a read-only notion-reader agent and the Notion to Jira to merge request triage flow.",
+  "suggestedPrompts": [
+    "Read the open rows of my Notion board and summarise them",
+    "Set the status of these Notion rows to in progress",
+    "Turn these Notion tasks into Jira stories and link them back"
+  ],
+  "author": {
+    "name": "Lukas Chylik",
+    "url": "https://github.com/depthark"
+  },
+  "homepage": "https://github.com/depthark/marketplace/tree/main/plugins/notion",
+  "repository": "https://github.com/depthark/marketplace",
+  "license": "MIT",
+  "keywords": [
+    "notion",
+    "computer-use",
+    "jira",
+    "triage",
+    "productivity"
+  ]
+}
