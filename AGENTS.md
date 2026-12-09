@@ -31,7 +31,8 @@ inside a plugin folder, because everything in `plugins/<plugin>/` ships to users
 1. Edit the plugin.
 2. Bump its version (patch = fix/wording, minor = new skill/agent, major = removed or renamed skill/agent)
    in `plugin.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`,
-   `.antigravity-plugin/plugin.json`, `.claude-plugin/marketplace.json` and the root README table.
+   `.antigravity-plugin/plugin.json`, `.claude-plugin/marketplace.json` and the root README **Plugins** table; a new, renamed or removed
+   skill or agent also changes the **Skills and agents** table.
 3. Validate:
 
    ```sh
@@ -43,7 +44,8 @@ inside a plugin folder, because everything in `plugins/<plugin>/` ships to users
    `agy` warns that the root `plugin.json` is shadowed by `.antigravity-plugin/plugin.json`; that is expected.
 
 A new plugin also needs an entry in both catalogs (`.claude-plugin/marketplace.json`,
-`.agents/plugins/marketplace.json`) and a row in the root README.
+`.agents/plugins/marketplace.json`), a row in the root README **Plugins** table and one row per skill/agent
+in the **Skills and agents** table.
 
 ## Commits
 

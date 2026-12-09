@@ -5,11 +5,25 @@ package per plugin, built on [Agent Plugins 1.0](https://agent-plugins.org/speci
 
 ## Plugins
 
-| Plugin | Provides | Version |
-|---|---|---|
-| [**css**](plugins/css/README.md) | `css-first` skill: modern, accessible CSS-first guidance with 78 demos and live Web Platform Baseline data | `1.0.0` |
-| [**notion**](plugins/notion/README.md) | `notion-desktop`, `notion-edit`, `notion-jira-triage` skills + read-only `notion-reader` agent: Notion through the desktop app with Computer Use | `1.0.0` |
-| [**general**](plugins/general/README.md) | `show-agentic-setup` skill: inventory of local AI CLIs, apps, plugins, skills, MCP servers and hooks, with duplicate/drift/update findings | `1.0.0` |
+| Plugin | What it does | Skills | Agents | Version |
+|---|---|---|---|---|
+| [**css**](plugins/css/README.md) | Modern, accessible CSS-first guidance with 78 demos and live Web Platform Baseline data | 1 | — | `1.0.0` |
+| [**notion**](plugins/notion/README.md) | Read and edit Notion through the desktop app with Computer Use, plus the Notion → Jira → MR triage flow | 3 | 1 | `1.0.0` |
+| [**general**](plugins/general/README.md) | General agent tooling: audit of your local agentic setup | 1 | — | `1.0.0` |
+
+### Skills and agents
+
+| Plugin | Type | Name | Use it for | Claude Code | Copilot | Codex | Antigravity |
+|---|---|---|---|:-:|:-:|:-:|:-:|
+| css | Skill | `css-first` | CSS implementations, modern CSS features, browser support and Baseline status, progressive enhancement | ✅ | ✅ | ✅ | ✅ |
+| notion | Skill | `notion-desktop` | Find pages and databases, read rows and the page body behind each row; safety rules for every Notion action | ✅ | ✅ | ✅ | ✅ |
+| notion | Skill | `notion-edit` | Change status/select, person, URL and text properties, one row or in bulk, with undo and verification | ✅ | ✅ | ✅ | ✅ |
+| notion | Skill | `notion-jira-triage` | Notion rows → Jira stories → links and status back in Notion → MR link → worklogs | ✅ | ✅ | ✅ | ✅ |
+| notion | Agent | `notion-reader` | Read-only subagent that reads a board and returns a compact table, keeping Notion's huge accessibility tree out of the main context | ✅ | ✅ | — | ✅ |
+| general | Skill | `show-agentic-setup` | Inventory of AI CLIs, desktop apps, plugins, skills, MCP servers and hooks, with duplicate, drift and update findings | ✅ | ✅ | ✅ | ✅ |
+
+In Claude Code and Copilot, plugin skills and agents are namespaced by plugin, for example
+`css:css-first` or `notion:notion-reader`. Codex has no plugin agents.
 
 ## Install
 
