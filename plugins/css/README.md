@@ -1,5 +1,16 @@
 # CSS First Skill
 
+Plugin `css` of the [depthark marketplace](../../README.md). It ships one skill, `css-first`,
+unchanged from [depthark/css-first-skill](https://github.com/depthark/css-first-skill).
+
+| Client | Install |
+|---|---|
+| Claude Code | `/plugin marketplace add depthark/marketplace` → `/plugin install css@depthark` |
+| GitHub Copilot CLI | `copilot plugin marketplace add depthark/marketplace` → `copilot plugin install css@depthark` |
+| Codex | `codex plugin marketplace add depthark/marketplace` → `codex plugin add css@depthark` |
+| Antigravity | `agy plugin install https://github.com/depthark/marketplace/tree/main/plugins/css` |
+| skills.sh (skill only) | `npx skills add depthark/marketplace --skill css-first` |
+
 A reusable agent skill for modern, accessible CSS-first implementation advice. It
 combines semantic intent analysis, logical properties, progressive enhancement, 78
 CSS demos, and live Web Platform Baseline data.
@@ -45,6 +56,7 @@ stricter than a generic Baseline label.
 ## Refresh Support Snapshots
 
 ```bash
+cd skills/css-first
 python3 scripts/update_baseline.py --check
 python3 scripts/update_baseline.py --write
 ```
@@ -53,6 +65,8 @@ The updater uses the official WebStatus API, validates the response shape, and l
 unmapped release features for manual review.
 
 ## Repository Map
+
+Paths are relative to `skills/css-first/`.
 
 - `SKILL.md` — agent instructions and routing
 - `references/live-mdn-fetch.md` — trusted live-data workflow
@@ -71,7 +85,7 @@ The catalog includes name-only and comma-separated container queries, expanded
 balanced flex wrapping, overscroll chaining, SVG path length, ruby overhang, media
 state pseudo-classes, relative alpha, installed-app drag regions, and accent colors.
 
-See [`css-demos/INDEX.md`](css-demos/INDEX.md) for current labels and source links.
+See [`css-demos/INDEX.md`](skills/css-first/css-demos/INDEX.md) for current labels and source links.
 
 ## License
 

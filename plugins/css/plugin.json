@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "css",
+  "version": "1.0.0",
+  "description": "CSS-first guidance for modern, accessible UI: semantic intent, logical properties, progressive enhancement, 78 CSS demos and live Web Platform Baseline data.",
+  "author": {
+    "name": "Lukas Chylik",
+    "url": "https://github.com/depthark"
+  },
+  "homepage": "https://github.com/depthark/marketplace/tree/main/plugins/css",
+  "repository": "https://github.com/depthark/marketplace",
+  "license": "MIT",
+  "keywords": [
+    "css",
+    "baseline",
+    "web-platform",
+    "accessibility",
+    "progressive-enhancement"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "CSS First",
+        "shortDescription": "Modern CSS with live Baseline guidance",
+        "longDescription": "CSS-first guidance for modern, accessible UI: semantic intent, logical properties, progressive enhancement, 78 CSS demos and live Web Platform Baseline data.",
+        "developerName": "Lukas Chylik",
+        "category": "Coding",
+        "websiteURL": "https://github.com/depthark/marketplace/tree/main/plugins/css",
+        "defaultPrompt": "Use $css-first to solve this UI task with modern CSS and current Baseline data."
+      }
+    }
+  }
+}

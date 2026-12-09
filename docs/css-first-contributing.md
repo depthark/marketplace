@@ -1,8 +1,11 @@
-# CLAUDE.md
+# Contributing to css-first
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for agents and people changing the `css-first` skill.
 
-## What This Repo Is
+## What This Plugin Is
+
+The `css` plugin of the depthark marketplace ships one skill, `css-first`. **All paths below are relative to
+`plugins/css/skills/css-first/`** (run the commands from that folder).
 
 A CSS-First Agent Skill — a knowledge base of rules, CSS demos, and references that AI agents consume. See `SKILL.md` for the full skill definition, capabilities, and quick reference table.
 
