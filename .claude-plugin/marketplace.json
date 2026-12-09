@@ -11,7 +11,7 @@
     {
       "name": "css",
       "source": "./plugins/css",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "description": "CSS-first guidance for modern, accessible UI: semantic intent, logical properties, progressive enhancement, 78 CSS demos and live Web Platform Baseline data.",
       "category": "coding",
       "keywords": [
