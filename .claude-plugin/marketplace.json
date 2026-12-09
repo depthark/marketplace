@@ -1,0 +1,55 @@
+{
+  "name": "depthark",
+  "owner": {
+    "name": "Lukas Chylik",
+    "url": "https://github.com/depthark"
+  },
+  "metadata": {
+    "description": "Agent Plugins 1.0 marketplace by depthark: CSS-first, Notion desktop and general agent tooling for Claude Code, GitHub Copilot, Codex and Antigravity."
+  },
+  "plugins": [
+    {
+      "name": "css",
+      "source": "./plugins/css",
+      "version": "1.0.0",
+      "description": "CSS-first guidance for modern, accessible UI: semantic intent, logical properties, progressive enhancement, 78 CSS demos and live Web Platform Baseline data.",
+      "category": "coding",
+      "keywords": [
+        "css",
+        "baseline",
+        "web-platform",
+        "accessibility",
+        "progressive-enhancement"
+      ]
+    },
+    {
+      "name": "notion",
+      "source": "./plugins/notion",
+      "version": "1.0.0",
+      "description": "Read and edit a Notion workspace through the Notion desktop app with Computer Use, plus a read-only notion-reader agent and the Notion to Jira to merge request triage flow.",
+      "category": "productivity",
+      "keywords": [
+        "notion",
+        "computer-use",
+        "jira",
+        "triage",
+        "productivity"
+      ]
+    },
+    {
+      "name": "general",
+      "source": "./plugins/general",
+      "version": "1.0.0",
+      "description": "General agent tooling: show-agentic-setup inventories local AI CLIs, desktop apps, plugins, skills, MCP servers and hooks, then flags duplicates, drift and updates.",
+      "category": "developer-tools",
+      "keywords": [
+        "agents",
+        "skills",
+        "mcp",
+        "plugins",
+        "audit",
+        "inventory"
+      ]
+    }
+  ]
+}
