@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "general",
   "displayName": "General",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "General agent tooling: show-agentic-setup inventories local AI CLIs, desktop apps, plugins, skills, MCP servers and hooks, then flags duplicates, drift and updates.",
   "suggestedPrompts": [
     "Show my agentic setup",

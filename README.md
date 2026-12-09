@@ -9,7 +9,7 @@ package per plugin, built on [Agent Plugins 1.0](https://agent-plugins.org/speci
 |---|---|---|---|---|
 | [**css**](plugins/css/README.md) | Modern, accessible CSS-first guidance with 78 demos and live Web Platform Baseline data | 1 | — | `1.0.0` |
 | [**notion**](plugins/notion/README.md) | Read and edit Notion through the desktop app with Computer Use, plus the Notion → Jira → MR triage flow | 3 | 1 | `1.0.0` |
-| [**general**](plugins/general/README.md) | General agent tooling: audit of your local agentic setup | 1 | — | `1.0.0` |
+| [**general**](plugins/general/README.md) | General agent tooling: audit of your local agentic setup on macOS, Linux and Windows | 1 | — | `1.1.0` |
 | [**mkv-tools**](plugins/mkv-tools/README.md) | Inspect and remux MKV tracks, pack subtitles in, translate subtitles like a subtitler; no re-encode | 2 | — | `1.0.0` |
 | [**blender**](plugins/blender/README.md) | Exact-size custom furniture in Blender, exported for SketchUp and carpenters (DAE/FBX/OBJ/GLB) | 1 | — | `1.0.0` |
 

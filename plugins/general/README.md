@@ -17,13 +17,15 @@ Plugin `general` of the [depthark marketplace](../../README.md): general-purpose
 
 Ask "show my agentic setup", "which skills do I have twice?" or "which MCP servers are configured?".
 
-**Requires:** `bash` and `python3` (standard library only). The scan reads known config paths and
-never installs, edits or deletes anything. Network checks (`brew outdated`, release manifests,
-`git ls-remote`, `npm outdated`) are read-only; `--no-net` skips them all. Written for macOS; on
-Linux the desktop-app and Homebrew sections come back empty.
+**Requires:** Python 3.8+ (standard library only); no shell needed. Works on macOS, Linux and
+Windows: paths come from the home folder and each OS's own config locations. The scan reads known
+config paths and never installs, edits or deletes anything. Network checks (`brew outdated`, release
+manifests, `git ls-remote`, `npm outdated`) are read-only; `--no-net` skips them all. Homebrew is
+reported where `brew` exists (macOS, Linux).
 
 ## Run it without an agent
 
 ```sh
-bash skills/show-agentic-setup/scripts/scan.sh --markdown --no-sizes
+python3 skills/show-agentic-setup/scripts/scan.py --markdown --no-sizes   # `python` on Windows
+bash skills/show-agentic-setup/scripts/scan.sh --markdown --no-sizes      # any bash
 ```

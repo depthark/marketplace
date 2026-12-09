@@ -39,7 +39,7 @@
     {
       "name": "general",
       "source": "./plugins/general",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "General agent tooling: show-agentic-setup inventories local AI CLIs, desktop apps, plugins, skills, MCP servers and hooks, then flags duplicates, drift and updates.",
       "category": "developer-tools",
       "keywords": [

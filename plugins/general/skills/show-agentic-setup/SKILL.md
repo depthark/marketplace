@@ -6,7 +6,11 @@ description: Report every agentic tool installed on this machine and how it is w
 # show-agentic-setup
 
 Deterministic inventory of the local agentic toolchain. It reads known config
-paths and reports what is actually on disk — no guessing. The only network
+paths and reports what is actually on disk — no guessing. It runs on **macOS,
+Linux and Windows** with Python 3.8+ (standard library only): every path is
+built from the home folder and the OS's own config locations (`~/Library/Application
+Support`, `%APPDATA%` / `%LOCALAPPDATA%`, `$XDG_CONFIG_HOME` / `$XDG_DATA_HOME`),
+never hard-coded. The only network
 lookups are read-only update checks (`brew outdated`, Herdr's release
 manifests, the azd extension registry, `git ls-remote` and `npm outdated` for
 RondoFlow); `--no-net`
@@ -14,11 +18,14 @@ skips all of them.
 
 ## Running it
 
-`scripts/scan.sh` is relative to this skill's directory (the folder that holds
-this `SKILL.md`), wherever the plugin is installed:
+`scripts/` is relative to this skill's directory (the folder that holds this
+`SKILL.md`), wherever the plugin is installed. Run the Python script directly; it
+needs no shell:
 
 ```sh
-bash <skill-dir>/scripts/scan.sh
+python3 <skill-dir>/scripts/scan.py        # macOS / Linux
+python <skill-dir>/scripts/scan.py         # Windows (or: py -3 <skill-dir>/scripts/scan.py)
+bash <skill-dir>/scripts/scan.sh           # any bash; picks python3, python or py -3 itself
 ```
 
 Flags:
@@ -26,7 +33,7 @@ Flags:
 | Flag | Effect |
 |---|---|
 | `--markdown` / `-m` | emit markdown tables instead of ANSI — **use this when reporting to a user** |
-| `--no-sizes` | skip `du -sh` on config dirs (much faster) |
+| `--no-sizes` | skip measuring config dirs (much faster) |
 | `--no-net` | skip every network check (`brew outdated`, Herdr releases, azd registry, RondoFlow upstream + `npm outdated`) |
 
 Run it from the project the user cares about — project-scoped skills, MCP
@@ -42,16 +49,18 @@ suggested change is printed for the user to approve.
    (`specify`, version read from `uv tool list`), RTK, Agent Browser, Agent
    Desktop, Herdr Core (`hc`), Herdr CLI (`herdr`), llama.cpp, Azure Developer CLI (`azd`), plus
    node/bun/pnpm, with resolved version and path
-2. **Desktop apps** — Claude, ChatGPT, Cursor, Windsurf, VS Code, GitHub Copilot,
-   Zed, Warp, Antigravity, Ollama, LM Studio, Herdr (version read from each
-   app's `Info.plist`)
+2. **Desktop apps** — Claude, ChatGPT, Codex, Cursor, Windsurf, VS Code, GitHub
+   Copilot, Zed, Warp, Antigravity, Ollama, LM Studio, Herdr. macOS: `Info.plist`
+   of each `.app`; Windows: the Uninstall registry keys plus MSIX/Store packages
+   (`Get-AppxPackage`); Linux: `.desktop` launchers (system, user, Flatpak, Snap)
 3. **AI editor extensions** — Copilot/Claude/Cline/Continue-style extensions in
    VS Code, Cursor, Windsurf
 4. **Config directories** — `~/.claude`, `~/.agents`, `~/.codex`, `~/.copilot`,
-   `~/.cursor`, `~/.gemini`, `~/.antigravity`, `~/.coderabbit`,
-   `~/.agent-browser`, `~/.azd`, `~/.local/share/herdr-core`, `~/.config/herdr-core`,
-   `~/.config/herdr`, … with size, and a warning when a directory exists but
-   none of its owning binaries is on PATH (orphaned data). `~/.gemini` is
+   `~/.cursor`, `~/.gemini`, `~/.antigravity`, `~/.coderabbit`, `~/.pi`,
+   `~/.agent-browser`, `~/.azd`, Herdr's folders under the XDG data/config
+   homes, … with size, and a warning when a directory exists but none of its
+   owning binaries is on PATH and no desktop app that shares it is installed
+   (`~/.codex` belongs to the Codex app too) — orphaned data. `~/.gemini` is
    shared: Antigravity CLI stores `antigravity-cli/` and `config/` there, so it
    is only orphaned when both `gemini` and `agy` are gone — never delete it
    while `agy` is installed
@@ -60,14 +69,16 @@ suggested change is printed for the user to approve.
    Codex, Copilot CLI, and azd extensions (read from `~/.azd/config.json`;
    `microsoft.foundry` is a meta-package with no binary, its `azure.ai.*`
    dependencies carry the binaries)
-7. **Skills** — every scope: `~/.agents`, `~/.claude`, project `.agents` and
-   `.claude`, and each plugin's bundled skills, with a one-sentence
+7. **Skills** — every scope: `~/.agents`, `~/.claude`, `~/.pi/agent`, project
+   `.agents` and `.claude` (skipped when run from the home folder, where they are
+   the global ones), and each plugin's bundled skills, with a one-sentence
    description (first sentence of the SKILL.md `description:`) and source
    repo from the lockfile. One row per skill: COPILOT shows ☑ enabled / ☐
    disabled (Copilot CLI `disabledSkills` in `~/.copilot/settings.json`);
    CLAUDE shows ☑ when Claude Code can see it. Claude Code only reads
    `~/.claude/skills`, so `~/.agents` skills reach it through symlinks
-   (`~/.claude/skills/<name> -> ~/.agents/skills/<name>`); those links are
+   (`~/.claude/skills/<name> -> ~/.agents/skills/<name>`), or both folders
+   link to one checkout; those links (symlinks, or junctions on Windows) are
    folded into the CLAUDE column, not listed as rows. A PROVIDER
    column (Cloudflare, Blender, Azure, Figma, Neuron — `SKILL_PROVIDERS` in
    `scan.py`, matched on name + first description sentence only) groups a provider's skills
@@ -75,13 +86,15 @@ suggested change is printed for the user to approve.
    colour (`BRANDS`: ANSI background, or an emoji square in markdown).
    Plugins and MCP servers paint the HOST cell the same way (azd = Azure blue)
 8. **MCP servers** — Claude Code (user scope, per-project scope, `.mcp.json`
-   files), Claude Desktop, Copilot CLI, Cursor, Codex, each with a one-line
+   files), Claude Desktop and VS Code (their config folder on each OS), Copilot
+   CLI, Cursor, Codex, each with a one-line
    description (the server's own `description` field, else `MCP_DESCRIPTIONS`
    in `scan.py`, else remote/local). Add new servers to `MCP_DESCRIPTIONS`
 9. **Hooks** — Claude Code hooks per scope with matcher and command, plus git
    hook managers (lefthook / husky / pre-commit)
-10. **Homebrew** — installed version and up-to-date state for packages relevant
-    to agent tooling, plus any outdated package regardless of relevance
+10. **Homebrew** (macOS and Linux; empty where there is no `brew`) — installed
+    version and up-to-date state for packages relevant to agent tooling, plus any
+    outdated package regardless of relevance
 11. **Updates** — Claude Code self-update state, skill lockfile age, Herdr Core
     and Herdr app vs `releases.herdr.dev/{core,app}/latest.json` (also flags an
     app that needs a newer core than `hc` provides), azd vs its own
@@ -107,8 +120,8 @@ It detects:
 - **Duplicate skills** — the same skill as an independent real copy in more than
   one scope. A stale `~/.agents` copy shadowing a plugin's newer one is the
   common case and causes hard-to-debug wrong behavior.
-- **Symlinks are not duplicates** — `npx skills` links `~/.claude/skills/<name>`
-  to `~/.agents/skills/<name>`. Those are shown with `-> target` and never
+- **Links are not duplicates** — `npx skills` links `~/.claude/skills/<name>`
+  to `~/.agents/skills/<name>` (a junction on Windows). Those are shown with `-> target` and never
   reported as duplication.
 - **Broken skills** — a skill directory with no `SKILL.md` and no nested skills.
   Containers such as Claude Desktop's `~/.claude/skills/synced/<bucket>/<skill>/`
@@ -152,7 +165,7 @@ It detects:
 **Run it in markdown mode and paste the entire output into your reply, verbatim.**
 
 ```sh
-bash <skill-dir>/scripts/scan.sh --markdown
+python3 <skill-dir>/scripts/scan.py --markdown    # `python` on Windows
 ```
 
 The script's stdout is shown to *you*, not reliably to the user. If you only
@@ -203,7 +216,7 @@ After the tables:
    - RTK hook: `rtk init --global --agent claude` (restart Claude Code after)
    - azd extensions: `azd extension update --all`; azd itself:
      `curl -fsSL https://aka.ms/install-azd.sh | bash` (Homebrew's `azure/azd`
-     tap also works when ghcr.io is reachable)
+     tap also works when ghcr.io is reachable; on Windows `winget upgrade microsoft.azd`)
    - Herdr Core: `hc update` (terminals keep running). The Herdr app updates
      from inside the app or by re-installing; do not try to script it
    - RondoFlow upstream: `git pull && npm install && npm run db:migrate` — only
@@ -226,6 +239,9 @@ After the tables:
 
 - `npx skills remove` deletes the skill directory but may leave its entry in
   `~/.agents/.skill-lock.json`. Check for lockfile drift after removing.
-- Config-directory sizes come from `du -sh` and can take seconds on large trees;
-  pass `--no-sizes` when speed matters.
+- Config-directory sizes are summed file by file (links not followed, at most
+  20 s per folder, then shown with `+`) and can take seconds on large trees; pass
+  `--no-sizes` when speed matters.
+- "Run to fix" commands are written for the shell of the OS the scan ran on:
+  PowerShell on Windows, POSIX sh elsewhere.
 - A hook registered in `settings.json` only takes effect after the host restarts.

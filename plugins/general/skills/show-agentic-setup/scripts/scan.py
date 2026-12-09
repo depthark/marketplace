@@ -4,16 +4,22 @@ show-agentic-setup — deterministic, read-only inventory of local agentic tooli
 
 Walks known config paths and reports: CLI tools, desktop apps, editor extensions,
 config directories, plugins, skills, MCP servers, hooks, and drift/duplication.
+Runs on macOS, Linux and Windows with the standard library only; every path is
+derived from the home folder and the OS's own config locations, never hard-coded.
 
 This script NEVER writes, installs, or deletes anything.
 """
 import json
 import os
+import platform
 import plistlib
 import re
 import shutil
+import stat
 import subprocess
 import sys
+import time
+import urllib.request
 from pathlib import Path
 
 H = Path.home()
@@ -22,11 +28,102 @@ NO_NET = "--no-net" in sys.argv
 MD = ("--markdown" in sys.argv) or ("-m" in sys.argv)
 findings = []          # (severity, area, message, fix)
 
+SYSTEM = platform.system()          # "Darwin", "Linux", "Windows"
+IS_MAC, IS_WIN = SYSTEM == "Darwin", SYSTEM == "Windows"
 
-# ─────────────────────────── helpers ───────────────────────────
-def run(cmd, timeout=10, stdout_only=False):
+# Tables use box-drawing characters and emoji: never let a legacy console code page crash the run.
+for _stream in (sys.stdout, sys.stderr):
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+if IS_WIN and not MD:
+    os.system("")                   # turns on ANSI colours in the classic Windows console
+
+
+def _env_dir(var, default):
+    value = os.environ.get(var)
+    return Path(value) if value else default
+
+
+CONFIG_HOME = _env_dir("XDG_CONFIG_HOME", H / ".config")
+DATA_HOME = _env_dir("XDG_DATA_HOME", H / ".local" / "share")
+APPDATA = _env_dir("APPDATA", H / "AppData" / "Roaming")
+LOCALAPPDATA = _env_dir("LOCALAPPDATA", H / "AppData" / "Local")
+
+
+def app_config_dir(name):
+    """Where a desktop app keeps its settings on this OS."""
+    if IS_MAC:
+        return H / "Library" / "Application Support" / name
+    if IS_WIN:
+        return APPDATA / name
+    return CONFIG_HOME / name
+
+
+def tilde(p):
+    """A path for display and comparison: `~` for the home folder, forward slashes on every OS."""
+    s = str(p)
+    if s.startswith("\\\\?\\"):
+        s = s[4:]
+    home = str(H)
+    if (s.lower().startswith(home.lower()) if IS_WIN else s.startswith(home)):
+        s = "~" + s[len(home):]
+    return s.replace("\\", "/")
+
+
+def is_link(p):
+    """Symlink, or a Windows junction (what `npx skills` and mklink /J create there)."""
+    try:
+        if Path(p).is_symlink():
+            return True
+        if IS_WIN:
+            attrs = getattr(os.lstat(p), "st_file_attributes", 0)
+            return bool(attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+    except OSError:
+        pass
+    return False
+
+
+def link_target(p):
+    target = os.readlink(p)
+    if target.startswith("\\\\?\\"):
+        target = target[4:]
+    return os.path.normpath(os.path.join(os.path.dirname(p), target))
+
+
+# Fix commands in the shell the user actually has: PowerShell on Windows, POSIX sh elsewhere.
+SHELL_LANG = "powershell" if IS_WIN else "sh"
+
+
+def rm_cmd(path):
+    return f'Remove-Item -Recurse -Force "{path}"' if IS_WIN else f"rm -rf {path}"
+
+
+def link_cmds(names, src="~/.agents/skills", dst="~/.claude/skills"):
+    if IS_WIN:
+        quoted = ",".join(f"'{n}'" for n in names)
+        return (f"foreach ($s in {quoted}) {{ New-Item -ItemType Junction "
+                f'-Path "{dst}/$s" -Target "{src}/$s" }}').replace("~", "$HOME")
+    return f"for s in {' '.join(names)}; do ln -s {src}/$s {dst}/$s; done"
+
+
+def env_cmd(var):
+    return f'setx {var} "..."   # then restart the agent' if IS_WIN else f"export {var}=..."
+
+
+def chain(*cmds):
+    """Commands that must run in order; PowerShell 5.1 has no `&&`."""
+    return "; ".join(cmds) if IS_WIN else " && ".join(cmds)
+
+
+def run(cmd, timeout=10, stdout_only=False):
+    """Run a tool and return its output. The binary is resolved through PATH first, so
+    Windows `.cmd` / `.ps1` shims (npm, code, claude, …) start like `.exe` files do."""
+    exe = shutil.which(cmd[0]) or cmd[0]
+    try:
+        r = subprocess.run([exe, *cmd[1:]], capture_output=True, text=True, timeout=timeout,
+                           encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
         if stdout_only:
             return (r.stdout or "").strip()
         return (r.stdout or r.stderr).strip()
@@ -41,9 +138,13 @@ def first_line(s, maxlen=40):
     return line[:maxlen]
 
 
+def read_text(p):
+    return Path(p).read_text(encoding="utf-8-sig", errors="replace")
+
+
 def load_json(p, strip_comments=False):
     try:
-        text = Path(p).read_text()
+        text = read_text(p)
         if strip_comments:
             text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
         return json.loads(text)
@@ -51,11 +152,29 @@ def load_json(p, strip_comments=False):
         return None
 
 
-def dir_size(p):
+def _human(n):
+    for unit in ("B", "K", "M", "G"):
+        if n < 1024 or unit == "G":
+            return f"{n:.0f}{unit}" if unit == "B" else f"{n:.1f}{unit}"
+        n /= 1024
+
+
+def dir_size(p, budget=20):
+    """Like `du -sh`, in Python so it works everywhere; links are not followed.
+    Gives up after `budget` seconds and prints the partial sum with a `+`."""
     if NO_SIZES:
         return "-"
-    out = run(["du", "-sh", str(p)], timeout=25)
-    return out.split()[0] if out and out.split() else "?"
+    total, deadline = 0, time.monotonic() + budget
+    for root, dirs, files in os.walk(p):
+        dirs[:] = [d for d in dirs if not is_link(os.path.join(root, d))]
+        for f in files:
+            try:
+                total += os.lstat(os.path.join(root, f)).st_size
+            except OSError:
+                pass
+        if time.monotonic() > deadline:
+            return _human(total) + "+"
+    return _human(total)
 
 
 # Brand colours (logo / theme main colour) and the emoji used for them in markdown,
@@ -151,12 +270,17 @@ def vtuple(v):
 
 def fetch_json(url, timeout=6):
     """Read-only GET of a JSON document; None on any failure or with --no-net.
-    Uses curl (macOS keychain trust) — Python's bundled CA store fails behind TLS-inspecting proxies."""
-    if NO_NET or not shutil.which("curl"):
+    Prefers curl (it uses the OS trust store, which survives TLS-inspecting proxies);
+    falls back to urllib where there is no curl."""
+    if NO_NET:
         return None
     try:
-        return json.loads(run(["curl", "-fsSL", "-m", str(timeout), "-A", "show-agentic-setup", url],
-                              timeout=timeout + 2) or "")
+        if shutil.which("curl"):
+            return json.loads(run(["curl", "-fsSL", "-m", str(timeout), "-A", "show-agentic-setup", url],
+                                  timeout=timeout + 2) or "")
+        req = urllib.request.Request(url, headers={"User-Agent": "show-agentic-setup"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
     except Exception:
         return None
 
@@ -178,6 +302,7 @@ CLI_TOOLS = [
     ("Antigravity CLI", "agy",       ["--version"]),
     ("Cursor Agent",    "cursor-agent", ["--version"]),
     ("OpenCode",        "opencode",  ["--version"]),
+    ("Pi",              "pi",        ["--version"]),
     ("Aider",           "aider",     ["--version"]),
     ("Goose",           "goose",     ["--version"]),
     ("Droid (Factory)", "droid",     ["--version"]),
@@ -219,6 +344,8 @@ def scan_clis():
             ver = uv_tool_version(binary) or "?"
         else:
             ver = first_line(run([binary] + args, timeout=15)) or "?"
+            if re.search(r"\bnot (found|installed)\b", ver, re.I):
+                continue    # an installer shim, e.g. VS Code's `copilot` before the CLI is installed
         ver = re.sub(r"^(" + re.escape(binary) + r"|version:)\s+", "", ver, flags=re.I)
         ver = re.sub(r"^version\s+(?=\d)", "", ver, flags=re.I)
         ver = re.sub(r"\s*\((build|commit) .*$", "", ver)
@@ -229,7 +356,7 @@ def scan_clis():
 
 # ─────────────────────────── 2. desktop apps ───────────────────────────
 APPS = [
-    "Claude", "ChatGPT", "Cursor", "Windsurf", "Visual Studio Code",
+    "Claude", "ChatGPT", "Codex", "Cursor", "Windsurf", "Visual Studio Code",
     "GitHub Copilot", "Zed", "Warp", "Antigravity", "Ollama", "LM Studio", "Herdr",
 ]
 
@@ -243,18 +370,96 @@ def app_version(app_path):
         return "?"
 
 
-def scan_apps():
-    rows = []
-    roots = [Path("/Applications"), H / "Applications"]
-    for root in roots:
-        if not root.is_dir():
-            continue
+def _app_pattern(name):
+    """'Visual Studio Code' matches 'Microsoft Visual Studio Code (User)', 'Claude' matches
+    'Claude' or 'AnthropicPBC.Claude' but not 'Claude Code'."""
+    words = r"[\s._-]*".join(re.escape(w) for w in name.split())
+    return re.compile(rf"(^|[\s.]){words}(\s*\(.*\))?$", re.I)
+
+
+def _mac_apps():
+    for root in (Path("/Applications"), H / "Applications"):
         for name in APPS:
             p = root / f"{name}.app"
             if p.is_dir():
-                rows.append([name, app_version(p), str(p)])
+                yield name, app_version(p), str(p)
+
+
+def _windows_installed():
+    """(display name, version, location) of installed programs: the Uninstall registry keys
+    (per user and per machine) plus MSIX/Store packages, which are not listed there."""
+    try:
+        import winreg
+    except ImportError:
+        return
+    keys = [(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Uninstall"),
+            (winreg.HKEY_LOCAL_MACHINE, r"Software\Microsoft\Windows\CurrentVersion\Uninstall"),
+            (winreg.HKEY_LOCAL_MACHINE, r"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall")]
+    for hive, path in keys:
+        try:
+            root = winreg.OpenKey(hive, path)
+        except OSError:
+            continue
+        for i in range(winreg.QueryInfoKey(root)[0]):
+            try:
+                sub = winreg.OpenKey(root, winreg.EnumKey(root, i))
+                values = {}
+                for field in ("DisplayName", "DisplayVersion", "InstallLocation", "DisplayIcon"):
+                    try:
+                        values[field] = str(winreg.QueryValueEx(sub, field)[0])
+                    except OSError:
+                        values[field] = ""
+                if values["DisplayName"]:
+                    where = values["InstallLocation"] or values["DisplayIcon"].split(",")[0].strip('"')
+                    yield values["DisplayName"], values["DisplayVersion"] or "?", where
+            except OSError:
+                continue
+    if shutil.which("powershell"):
+        out = run(["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                   "Get-AppxPackage | Select-Object Name,Version,InstallLocation | ConvertTo-Json -Compress"],
+                  timeout=30, stdout_only=True)
+        try:
+            pkgs = json.loads(out or "[]")
+        except Exception:
+            pkgs = []
+        for pkg in pkgs if isinstance(pkgs, list) else [pkgs]:
+            yield pkg.get("Name") or "", pkg.get("Version") or "?", pkg.get("InstallLocation") or ""
+
+
+def _linux_desktop_entries():
+    """Name, version and file of every .desktop launcher (system, user, Flatpak, Snap)."""
+    roots = [Path("/usr/share/applications"), Path("/usr/local/share/applications"),
+             DATA_HOME / "applications", Path("/var/lib/flatpak/exports/share/applications"),
+             DATA_HOME / "flatpak" / "exports" / "share" / "applications",
+             Path("/var/lib/snapd/desktop/applications")]
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for f in sorted(root.glob("*.desktop")):
+            try:
+                text = read_text(f)
+            except Exception:
+                continue
+            name = re.search(r"^Name=(.+)$", text, re.M)
+            ver = re.search(r"^X-AppImage-Version=(.+)$", text, re.M)
+            if name:
+                yield name.group(1).strip(), ver.group(1).strip() if ver else "?", str(f)
+
+
+def scan_apps():
+    rows, found = [], set()
+    if IS_MAC:
+        candidates = _mac_apps()
+    else:
+        entries = list(_windows_installed() if IS_WIN else _linux_desktop_entries())
+        candidates = ((name, ver, where) for name in APPS
+                      for label, ver, where in entries if _app_pattern(name).search(label))
+    for name, ver, where in candidates:
+        if name not in found:
+            found.add(name)
+            rows.append([name, ver, tilde(where) if where else "-"])
     table(["DESKTOP APP", "VERSION", "PATH"], rows, "Desktop apps")
-    return {r[0] for r in rows}
+    return found
 
 
 # ─────────────────────────── 3. editor extensions ───────────────────────────
@@ -275,39 +480,46 @@ def scan_extensions():
 
 # ─────────────────────────── 4. config dirs ───────────────────────────
 CONFIG_DIRS = [
-    (".claude",  "Claude Code",   "claude"),
-    (".agents",  "Agent skills",  None),
-    (".codex",   "Codex CLI",     "codex"),
-    (".copilot", "Copilot CLI",   "copilot"),
-    (".cursor",  "Cursor",        None),
-    (".gemini",  "Gemini / Antigravity CLI", ("gemini", "agy")),
-    (".antigravity", "Antigravity", ("agy", "antigravity")),
-    (".coderabbit", "CodeRabbit", "coderabbit"),
-    (".aider",   "Aider",         "aider"),
-    (".opencode","OpenCode",      "opencode"),
-    (".agent-browser", "Agent Browser", "agent-browser"),
-    (".local/share/herdr-core", "Herdr Core", "hc"),
-    (".config/herdr-core", "Herdr Core", "hc"),
-    (".config/herdr", "Herdr CLI", "herdr"),
-    (".azd",     "Azure Dev CLI (azd)", "azd"),
-    (".config/github-copilot", "Copilot (editor)", None),
+    (H / ".claude",  "Claude Code",   "claude"),
+    (H / ".agents",  "Agent skills",  None),
+    (H / ".codex",   "Codex CLI / Codex app", "codex"),
+    (H / ".copilot", "Copilot CLI",   "copilot"),
+    (H / ".cursor",  "Cursor",        None),
+    (H / ".gemini",  "Gemini / Antigravity CLI", ("gemini", "agy")),
+    (H / ".antigravity", "Antigravity", ("agy", "antigravity")),
+    (H / ".coderabbit", "CodeRabbit", "coderabbit"),
+    (H / ".aider",   "Aider",         "aider"),
+    (H / ".opencode", "OpenCode",     "opencode"),
+    (H / ".pi",      "Pi",            "pi"),
+    (H / ".agent-browser", "Agent Browser", "agent-browser"),
+    (DATA_HOME / "herdr-core", "Herdr Core", "hc"),
+    (CONFIG_HOME / "herdr-core", "Herdr Core", "hc"),
+    (CONFIG_HOME / "herdr", "Herdr CLI", "herdr"),
+    (H / ".azd",     "Azure Dev CLI (azd)", "azd"),
+    (CONFIG_HOME / "github-copilot", "Copilot (editor)", None),
+    (LOCALAPPDATA / "github-copilot", "Copilot (editor)", None),
 ]
 
 
-def scan_config_dirs():
+# Desktop apps that keep their data in a CLI's config directory.
+CONFIG_DIR_APPS = {".codex": ("Codex",), ".gemini": ("Antigravity",), ".antigravity": ("Antigravity",)}
+
+
+def scan_config_dirs(apps=frozenset()):
     rows = []
-    for rel, owner, binary in CONFIG_DIRS:
-        p = H / rel
+    for p, owner, binary in CONFIG_DIRS:
         if not p.exists():
             continue
+        shown = tilde(p)
         orphan = ""
         binaries = (binary,) if isinstance(binary, str) else (binary or ())
-        if binaries and not any(shutil.which(b) for b in binaries):
+        app_owned = any(a in apps for a in CONFIG_DIR_APPS.get(p.name, ()))
+        if binaries and not app_owned and not any(shutil.which(b) for b in binaries):
             orphan = "no binary on PATH"
             names = " / ".join(binaries)
-            findings.append(("WARN", "config", f"~/{rel} exists ({dir_size(p)}) but '{names}' is not installed",
-                             f"rm -rf ~/{rel}   # if you no longer use {owner}"))
-        rows.append([f"~/{rel}", owner, dir_size(p), orphan])
+            findings.append(("WARN", "config", f"{shown} exists ({dir_size(p)}) but '{names}' is not installed",
+                             f"{rm_cmd(shown)}   # if you no longer use {owner}"))
+        rows.append([shown, owner, dir_size(p), orphan])
     table(["DIRECTORY", "OWNER", "SIZE", "NOTE"], rows, "Config directories")
 
 
@@ -330,10 +542,10 @@ def scan_plugins():
                 if len(vers) > 1:
                     findings.append(("INFO", "plugins",
                                      f"{plug.name} has {len(vers)} cached versions: {', '.join(vers)}",
-                                     f"rm -rf ~/.claude/plugins/cache/{mkt.name}/{plug.name}/<old-version>"))
+                                     rm_cmd(f"~/.claude/plugins/cache/{mkt.name}/{plug.name}/<old-version>")))
                 if not is_on:
                     findings.append(("INFO", "plugins", f"plugin '{plug.name}' is cached but not enabled",
-                                     f"rm -rf ~/.claude/plugins/cache/{mkt.name}/{plug.name}   # or enable it"))
+                                     rm_cmd(f"~/.claude/plugins/cache/{mkt.name}/{plug.name}") + "   # or enable it"))
     for key in enabled:
         if key not in cached:
             findings.append(("WARN", "plugins", f"plugin '{key}' is enabled but has no cache directory",
@@ -392,7 +604,7 @@ def short_desc(text, maxlen=110):
 def skill_description(skill_dir, full=False):
     """Read `description:` from SKILL.md frontmatter (plain, quoted, or `>`/`|` block)."""
     try:
-        text = (skill_dir / "SKILL.md").read_text(errors="ignore")
+        text = read_text(skill_dir / "SKILL.md").replace("\r\n", "\n")
     except Exception:
         return "-"
     m = re.match(r"^---\s*\n(.*?)\n---", text, re.S)
@@ -437,9 +649,11 @@ def scan_skills(cwd):
     locations = [
         ("global ~/.agents", H / ".agents" / "skills"),
         ("global ~/.claude", H / ".claude" / "skills"),
-        (f"project {cwd.name}", cwd / ".agents" / "skills"),
-        (f"project {cwd.name}", cwd / ".claude" / "skills"),
+        ("global ~/.pi", H / ".pi" / "agent" / "skills"),
     ]
+    if cwd.resolve() != H.resolve():    # run from home, the "project" folders are the global ones
+        locations += [(f"project {cwd.name}", cwd / ".agents" / "skills"),
+                      (f"project {cwd.name}", cwd / ".claude" / "skills")]
     cache = H / ".claude" / "plugins" / "cache"
     if cache.is_dir():
         for mkt in sorted(p for p in cache.iterdir() if p.is_dir()):
@@ -467,10 +681,9 @@ def scan_skills(cwd):
             except Exception:
                 real = d
             link = ""
-            if d.is_symlink():
+            if is_link(d):
                 try:
-                    tgt = os.path.normpath(os.path.join(d.parent, os.readlink(d)))
-                    link = "-> " + tgt.replace(str(H), "~")
+                    link = "-> " + tilde(link_target(d))
                 except Exception:
                     link = "-> (link)"
             has_md = (real / "SKILL.md").is_file()
@@ -499,7 +712,7 @@ def scan_skills(cwd):
             seen.setdefault(d.name, []).append((scope, real))
             if not has_md and not link:
                 findings.append(("WARN", "skills", f"skill '{d.name}' in {scope} has no SKILL.md",
-                                 f"rm -rf {d}"))
+                                 rm_cmd(tilde(d))))
 
     agents_root = H / ".agents" / "skills"
     sync_dupes = []
@@ -526,9 +739,17 @@ def scan_skills(cwd):
     # `npx skills` links ~/.claude/skills/<name> -> ~/.agents/skills/<name> so Claude Code
     # (which only reads ~/.claude/skills) sees the same single copy. Show those as a
     # CLAUDE column on the ~/.agents row instead of a second row.
-    is_link = lambda r: r[1] == "global ~/.claude" and r[6].startswith("-> ~/.agents/skills/")
-    linked = {r[3] for r in rows if is_link(r)}
-    rows = [r for r in rows if not is_link(r)]
+    # Linked when ~/.claude/skills/<name> ends up at the same folder as ~/.agents/skills/<name>,
+    # directly or because both point at one checkout (a plugin repo, a dev clone).
+    def same_as_agents(name):
+        a, c = H / ".agents" / "skills" / name, H / ".claude" / "skills" / name
+        try:
+            return a.is_dir() and c.is_dir() and a.resolve() == c.resolve()
+        except OSError:
+            return False
+    is_agents_link = lambda r: r[1] == "global ~/.claude" and r[6].startswith("->") and same_as_agents(r[3])
+    linked = {r[3] for r in rows if is_agents_link(r)}
+    rows = [r for r in rows if not is_agents_link(r)]
     for r in rows:
         if r[1] == "global ~/.agents":
             claude = "☑" if r[3] in linked else "☐"
@@ -569,8 +790,7 @@ def scan_skills(cwd):
     if unlinked:
         findings.append(("INFO", "skills",
                          f"{len(unlinked)} ~/.agents skill(s) not visible to Claude Code: {', '.join(unlinked)}",
-                         "for s in " + " ".join(unlinked)
-                         + "; do ln -s ~/.agents/skills/$s ~/.claude/skills/$s; done"))
+                         link_cmds(unlinked)))
 
     # A name in several scopes is only a DUPLICATE when the real paths differ.
     # Symlinks (how `npx skills` wires ~/.agents into ~/.claude) are not duplicates.
@@ -583,7 +803,7 @@ def scan_skills(cwd):
         if plugin_copy:
             others = [r for s, r in entries if not s.startswith("plugin")]
             drop = next((r for r in others if ".agents" in str(r)), others[0] if others else None)
-            fix = f"rm -rf {drop}   # plugin already provides it" if drop else None
+            fix = f"{rm_cmd(tilde(drop))}   # plugin already provides it" if drop else None
             findings.append(("WARN", "skills",
                              f"'{name}' exists as a real copy in {len(reals)} places ({', '.join(scopes)}) "
                              f"- the plugin copy should win", fix))
@@ -596,7 +816,7 @@ def scan_skills(cwd):
         ghosts = sorted(set(locked) - on_disk)
         # skills symlinked to a claude.ai-synced copy are updated by Claude Desktop, not skills.sh
         untracked = sorted(n for n in on_disk - set(locked)
-                           if "/skills/synced/" not in str((H / ".agents" / "skills" / n).resolve()))
+                           if "/skills/synced/" not in tilde((H / ".agents" / "skills" / n).resolve()))
         if ghosts:
             findings.append(("WARN", "skills",
                              f"lockfile lists {len(ghosts)} skill(s) not on disk: {', '.join(ghosts)}",
@@ -661,9 +881,14 @@ def scan_mcp(cwd):
             if isinstance(v, dict):
                 add("Claude Code", label, name, mcp_target(v), v)
 
-    d = load_json(H / "Library/Application Support/Claude/claude_desktop_config.json") or {}
+    d = load_json(app_config_dir("Claude") / "claude_desktop_config.json") or {}
     for name, v in (d.get("mcpServers", {}) or {}).items():
         add("Claude Desktop", "user", name, mcp_target(v), v)
+
+    for host, folder in (("VS Code", "Code"), ("VS Code Insiders", "Code - Insiders")):
+        d = load_json(app_config_dir(folder) / "User" / "mcp.json", strip_comments=True) or {}
+        for name, v in (d.get("servers", {}) or {}).items():
+            add(host, "user", name, mcp_target(v), v)
 
     d = load_json(H / ".copilot" / "mcp-config.json", strip_comments=True) or {}
     for name, v in (d.get("mcpServers", d) or {}).items():
@@ -677,7 +902,7 @@ def scan_mcp(cwd):
     toml = H / ".codex" / "config.toml"
     if toml.is_file():
         try:
-            for m in re.finditer(r"^\[mcp_servers\.([^.\]]+)\]\s*$", toml.read_text(), re.M):
+            for m in re.finditer(r"^\[mcp_servers\.([^.\]]+)\]\s*$", read_text(toml), re.M):
                 add("Codex CLI", "user", m.group(1), "(config.toml)")
         except Exception:
             pass
@@ -694,13 +919,13 @@ def scan_mcp(cwd):
     for p in (H / ".claude.json", H / ".claude" / ".mcp.json", cwd / ".mcp.json",
               H / ".copilot" / "mcp-config.json"):
         try:
-            raw = Path(p).read_text()
+            raw = read_text(p)
         except Exception:
             continue
         for var in set(re.findall(r"\$\{([A-Z_][A-Z0-9_]*)\}", raw)):
             if not os.environ.get(var):
                 findings.append(("WARN", "mcp", f"{Path(p).name} references ${{{var}}} but it is unset in this shell",
-                                 f"export {var}=... (that server will fail to authenticate)"))
+                                 f"{env_cmd(var)}   (that server will fail to authenticate)"))
 
 
 
@@ -835,7 +1060,8 @@ def azd_update_rows():
     cached = load_json(H / ".azd" / "update-check.json") or {}
     if installed:
         rows.append(["azd", "Azure Dev CLI", _update_state(installed.group(1), cached.get("version")),
-                     "curl -fsSL https://aka.ms/install-azd.sh | bash"])
+                     "winget upgrade microsoft.azd" if IS_WIN
+                     else "curl -fsSL https://aka.ms/install-azd.sh | bash"])
     exts = azd_installed_extensions()
     if not exts:
         return rows
@@ -938,7 +1164,7 @@ def rondoflow_remote_state(root, head):
     known = git(root, "cat-file", "-e", f"{tip}^{{commit}}") is not None
     if known and git(root, "merge-base", "--is-ancestor", tip, head) is not None:
         return f"{upstream}: local is ahead", None
-    return f"{upstream}: new commits ({tip[:7]})", "git pull && npm install && npm run db:migrate"
+    return f"{upstream}: new commits ({tip[:7]})", chain("git pull", "npm install", "npm run db:migrate")
 
 
 def rondoflow_outdated(root):
@@ -998,7 +1224,7 @@ def scan_rondoflow(cwd):
     minors = sorted({r[0] for r in deps if r[5] == "minor/patch"})
     if minors:
         findings.append(("INFO", "rondoflow", f"{len(minors)} RondoFlow dep(s) have minor/patch updates",
-                         f"cd {root} && npm update -ws --include-workspace-root {' '.join(minors)}"))
+                         chain(f'cd "{root}"', f"npm update -ws --include-workspace-root {' '.join(minors)}")))
     if majors:
         findings.append(("INFO", "rondoflow", f"major updates for {', '.join(majors)}",
                          "review the upgrade guide first, then bump in the owning workspace (npm i -w <ws> <pkg>@<ver>)"))
@@ -1011,21 +1237,23 @@ def scan_rondoflow(cwd):
 # ─────────────────────────── main ───────────────────────────
 def main():
     cwd = Path.cwd()
+    host = platform.node() or "?"
+    os_name = {"Darwin": "macOS"}.get(SYSTEM, SYSTEM) + f" {platform.release()}"
     if MD:
-        print(f"# Agentic setup\n\n**host:** `{os.uname().nodename}` \u00b7 **cwd:** `{cwd}`")
+        print(f"# Agentic setup\n\n**host:** `{host}` \u00b7 **os:** {os_name} \u00b7 **cwd:** `{cwd}`")
     else:
         print("\033[1m" + "═" * 78 + "\033[0m")
-        print("\033[1m  AGENTIC SETUP" + " " * 20 + f"host: {os.uname().nodename}\033[0m")
+        print("\033[1m  AGENTIC SETUP" + " " * 20 + f"host: {host}  ({os_name})\033[0m")
         print(f"\033[2m  cwd: {cwd}\033[0m")
         print("\033[1m" + "═" * 78 + "\033[0m")
 
     header("TOOLS")
     scan_clis()
-    scan_apps()
+    apps = scan_apps()
     scan_extensions()
 
     header("CONFIGURATION")
-    scan_config_dirs()
+    scan_config_dirs(apps)
     scan_agents_dir()
 
     header("EXTENSIONS")
@@ -1050,13 +1278,13 @@ def main():
         rows = [[sev, area, msg] for sev, area, msg, _ in findings]
         table(["LEVEL", "AREA", "FINDING"], rows, f"Findings ({len(findings)})")
         cmds = [(msg, fix) for _, _, msg, fix in findings
-                if fix and not fix.startswith(("keep ", "they ", "prune ", "re-install", "remove ", "export ", "review "))]
+                if fix and not fix.startswith(("keep ", "they ", "prune ", "re-install", "remove ", "export ", "setx ", "review "))]
         manual = [(msg, fix) for _, _, msg, fix in findings
-                  if fix and fix.startswith(("keep ", "they ", "prune ", "re-install", "remove ", "export ", "review "))]
+                  if fix and fix.startswith(("keep ", "they ", "prune ", "re-install", "remove ", "export ", "setx ", "review "))]
         if cmds:
             if MD:
                 print("\n**Run to fix**\n")
-                print("```sh")
+                print(f"```{SHELL_LANG}")
                 for msg, fix in cmds:
                     print(f"# {msg[:72]}\n{fix}")
                 print("```")
