@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "css",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "CSS-first guidance for modern, accessible UI: semantic intent, logical properties, progressive enhancement, 78 CSS demos and live Web Platform Baseline data.",
   "author": {
     "name": "Lukas Chylik",

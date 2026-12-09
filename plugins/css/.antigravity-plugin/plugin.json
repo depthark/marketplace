@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "css",
   "displayName": "CSS First",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "CSS-first guidance for modern, accessible UI: semantic intent, logical properties, progressive enhancement, 78 CSS demos and live Web Platform Baseline data.",
   "suggestedPrompts": [
     "Solve this layout with modern CSS and tell me its Baseline status",
