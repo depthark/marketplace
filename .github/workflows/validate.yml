@@ -1,0 +1,23 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Plugin manifests, catalogs, skills and agents
+        run: python3 scripts/validate.py
+      - name: css-first Baseline updater tests
+        run: python3 -m unittest discover -s plugins/css/skills/css-first/scripts -p 'test_*.py'
+      - name: show-agentic-setup scanner compiles and runs
+        run: |
+          python3 -m py_compile plugins/general/skills/show-agentic-setup/scripts/scan.py
+          bash plugins/general/skills/show-agentic-setup/scripts/scan.sh --markdown --no-sizes --no-net > /dev/null

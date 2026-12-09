@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "notion",
+  "version": "1.0.0",
+  "description": "Read and edit a Notion workspace through the Notion desktop app with Computer Use, plus a read-only notion-reader agent and the Notion to Jira to merge request triage flow.",
+  "author": {
+    "name": "Lukas Chylik",
+    "url": "https://github.com/depthark"
+  },
+  "homepage": "https://github.com/depthark/marketplace/tree/main/plugins/notion",
+  "repository": "https://github.com/depthark/marketplace",
+  "license": "MIT",
+  "keywords": [
+    "notion",
+    "computer-use",
+    "jira",
+    "triage",
+    "productivity"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Notion Desktop",
+        "shortDescription": "Notion through the desktop app",
+        "longDescription": "Read and edit a Notion workspace through the Notion desktop app with Computer Use, plus a read-only notion-reader agent and the Notion to Jira to merge request triage flow.",
+        "developerName": "Lukas Chylik",
+        "category": "Productivity",
+        "websiteURL": "https://github.com/depthark/marketplace/tree/main/plugins/notion",
+        "defaultPrompt": "Use $notion-desktop to read the Notion page or board I name."
+      }
+    }
+  }
+}

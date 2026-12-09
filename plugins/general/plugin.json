@@ -1,0 +1,34 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "general",
+  "version": "1.0.0",
+  "description": "General agent tooling: show-agentic-setup inventories local AI CLIs, desktop apps, plugins, skills, MCP servers and hooks, then flags duplicates, drift and updates.",
+  "author": {
+    "name": "Lukas Chylik",
+    "url": "https://github.com/depthark"
+  },
+  "homepage": "https://github.com/depthark/marketplace/tree/main/plugins/general",
+  "repository": "https://github.com/depthark/marketplace",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "skills",
+    "mcp",
+    "plugins",
+    "audit",
+    "inventory"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "General",
+        "shortDescription": "Audit your local agentic setup",
+        "longDescription": "General agent tooling: show-agentic-setup inventories local AI CLIs, desktop apps, plugins, skills, MCP servers and hooks, then flags duplicates, drift and updates.",
+        "developerName": "Lukas Chylik",
+        "category": "Developer Tools",
+        "websiteURL": "https://github.com/depthark/marketplace/tree/main/plugins/general",
+        "defaultPrompt": "Use $show-agentic-setup to show my agentic setup."
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "css",
+  "version": "1.0.0",
+  "description": "CSS-first guidance for modern, accessible UI: semantic intent, logical properties, progressive enhancement, 78 CSS demos and live Web Platform Baseline data.",
+  "author": {
+    "name": "Lukas Chylik",
+    "url": "https://github.com/depthark"
+  },
+  "homepage": "https://github.com/depthark/marketplace/tree/main/plugins/css",
+  "repository": "https://github.com/depthark/marketplace",
+  "license": "MIT",
+  "keywords": [
+    "css",
+    "baseline",
+    "web-platform",
+    "accessibility",
+    "progressive-enhancement"
+  ]
+}
