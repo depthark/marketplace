@@ -1,0 +1,19 @@
+{
+  "name": "mkv-tools",
+  "version": "1.0.0",
+  "description": "Work with MKV files without re-encoding: inspect tracks, drop unwanted audio and subtitles, pack external subtitles in, and translate English subtitles into Czech, Slovak and more as a subtitler would.",
+  "author": {
+    "name": "Lukas Chylik",
+    "url": "https://github.com/depthark"
+  },
+  "homepage": "https://github.com/depthark/marketplace/tree/main/plugins/mkv-tools",
+  "repository": "https://github.com/depthark/marketplace",
+  "license": "MIT",
+  "keywords": [
+    "mkv",
+    "mkvmerge",
+    "subtitles",
+    "translation",
+    "video"
+  ]
+}

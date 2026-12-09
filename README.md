@@ -10,6 +10,7 @@ package per plugin, built on [Agent Plugins 1.0](https://agent-plugins.org/speci
 | [**css**](plugins/css/README.md) | Modern, accessible CSS-first guidance with 78 demos and live Web Platform Baseline data | 1 | — | `1.0.0` |
 | [**notion**](plugins/notion/README.md) | Read and edit Notion through the desktop app with Computer Use, plus the Notion → Jira → MR triage flow | 3 | 1 | `1.0.0` |
 | [**general**](plugins/general/README.md) | General agent tooling: audit of your local agentic setup | 1 | — | `1.0.0` |
+| [**mkv-tools**](plugins/mkv-tools/README.md) | Inspect and remux MKV tracks, pack subtitles in, translate subtitles like a subtitler; no re-encode | 2 | — | `1.0.0` |
 
 ### Skills and agents
 
@@ -21,13 +22,15 @@ package per plugin, built on [Agent Plugins 1.0](https://agent-plugins.org/speci
 | notion | Skill | `notion-jira-triage` | Notion rows → Jira stories → links and status back in Notion → MR link → worklogs | ✅ | ✅ | ✅ | ✅ |
 | notion | Agent | `notion-reader` | Read-only subagent that reads a board and returns a compact table, keeping Notion's huge accessibility tree out of the main context | ✅ | ✅ | — | ✅ |
 | general | Skill | `show-agentic-setup` | Inventory of AI CLIs, desktop apps, plugins, skills, MCP servers and hooks, with duplicate, drift and update findings | ✅ | ✅ | ✅ | ✅ |
+| mkv-tools | Skill | `mkv-tracks` | Show MKV tracks, remove unwanted audio/subtitles, pack external subtitles in, fix default/forced flags | ✅ | ✅ | ✅ | ✅ |
+| mkv-tools | Skill | `mkv-subtitle-translate` | Translate English subtitles into Czech, Slovak and other languages as a subtitler would, then pack them in | ✅ | ✅ | ✅ | ✅ |
 
 In Claude Code and Copilot, plugin skills and agents are namespaced by plugin, for example
 `css:css-first` or `notion:notion-reader`. Codex has no plugin agents.
 
 ## Install
 
-Replace `<plugin>` with `css`, `notion` or `general`.
+Replace `<plugin>` with `css`, `notion`, `general` or `mkv-tools`.
 
 ### Claude Code
 
@@ -71,6 +74,7 @@ agy plugin install https://github.com/depthark/marketplace/tree/main/plugins/<pl
 
 ```sh
 npx skills add depthark/marketplace --skill css-first
+npx skills add depthark/marketplace --skill mkv-tracks --skill mkv-subtitle-translate
 ```
 
 ## Compatibility
