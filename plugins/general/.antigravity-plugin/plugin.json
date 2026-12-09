@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "general",
+  "displayName": "General",
+  "version": "1.0.0",
+  "description": "General agent tooling: show-agentic-setup inventories local AI CLIs, desktop apps, plugins, skills, MCP servers and hooks, then flags duplicates, drift and updates.",
+  "suggestedPrompts": [
+    "Show my agentic setup",
+    "Which skills do I have installed twice?",
+    "Which MCP servers and hooks are configured on this machine?"
+  ],
+  "author": {
+    "name": "Lukas Chylik",
+    "url": "https://github.com/depthark"
+  },
+  "homepage": "https://github.com/depthark/marketplace/tree/main/plugins/general",
+  "repository": "https://github.com/depthark/marketplace",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "skills",
+    "mcp",
+    "plugins",
+    "audit",
+    "inventory"
+  ]
+}
