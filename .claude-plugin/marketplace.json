@@ -5,7 +5,7 @@
     "url": "https://github.com/depthark"
   },
   "metadata": {
-    "description": "Agent Plugins 1.0 marketplace by depthark: CSS-first, Notion desktop and general agent tooling for Claude Code, GitHub Copilot, Codex and Antigravity."
+    "description": "Agent Plugins 1.0 marketplace by depthark: CSS-first, Notion desktop, MKV tools and general agent tooling for Claude Code, GitHub Copilot, Codex and Antigravity."
   },
   "plugins": [
     {
@@ -49,6 +49,20 @@
         "plugins",
         "audit",
         "inventory"
+      ]
+    },
+    {
+      "name": "mkv-tools",
+      "source": "./plugins/mkv-tools",
+      "version": "1.0.0",
+      "description": "Work with MKV files without re-encoding: inspect tracks, drop unwanted audio and subtitles, pack external subtitles in, and translate English subtitles into Czech, Slovak and more as a subtitler would.",
+      "category": "productivity",
+      "keywords": [
+        "mkv",
+        "mkvmerge",
+        "subtitles",
+        "translation",
+        "video"
       ]
     }
   ]
