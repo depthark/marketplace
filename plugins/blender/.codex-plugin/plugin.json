@@ -1,0 +1,29 @@
+{
+  "name": "blender",
+  "version": "1.0.0",
+  "description": "Blender for real-world objects: model custom furniture to exact millimetre sizes and export it for SketchUp, carpenters and other tools (DAE, FBX, OBJ, GLB), checked by re-import.",
+  "author": {
+    "name": "Lukas Chylik",
+    "url": "https://github.com/depthark"
+  },
+  "homepage": "https://github.com/depthark/marketplace/tree/main/plugins/blender",
+  "repository": "https://github.com/depthark/marketplace",
+  "license": "MIT",
+  "keywords": [
+    "blender",
+    "furniture",
+    "sketchup",
+    "collada",
+    "3d"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Blender",
+    "shortDescription": "Exact-size furniture in Blender, exported for SketchUp",
+    "longDescription": "Blender for real-world objects: model custom furniture to exact millimetre sizes and export it for SketchUp, carpenters and other tools (DAE, FBX, OBJ, GLB), checked by re-import.",
+    "developerName": "Lukas Chylik",
+    "category": "Design",
+    "websiteURL": "https://github.com/depthark/marketplace/tree/main/plugins/blender",
+    "defaultPrompt": "Use $furniture-to-sketchup to model this piece of furniture and export it for SketchUp."
+  }
+}

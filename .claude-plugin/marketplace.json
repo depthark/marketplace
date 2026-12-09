@@ -5,7 +5,7 @@
     "url": "https://github.com/depthark"
   },
   "metadata": {
-    "description": "Agent Plugins 1.0 marketplace by depthark: CSS-first, Notion desktop, MKV tools and general agent tooling for Claude Code, GitHub Copilot, Codex and Antigravity."
+    "description": "Agent Plugins 1.0 marketplace by depthark: CSS-first, Notion desktop, MKV tools, Blender and general agent tooling for Claude Code, GitHub Copilot, Codex and Antigravity."
   },
   "plugins": [
     {
@@ -63,6 +63,20 @@
         "subtitles",
         "translation",
         "video"
+      ]
+    },
+    {
+      "name": "blender",
+      "source": "./plugins/blender",
+      "version": "1.0.0",
+      "description": "Blender for real-world objects: model custom furniture to exact millimetre sizes and export it for SketchUp, carpenters and other tools (DAE, FBX, OBJ, GLB), checked by re-import.",
+      "category": "design",
+      "keywords": [
+        "blender",
+        "furniture",
+        "sketchup",
+        "collada",
+        "3d"
       ]
     }
   ]

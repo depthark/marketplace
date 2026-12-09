@@ -1,0 +1,3 @@
+interface:
+  display_name: "Furniture to SketchUp"
+  short_description: "Exact-size furniture in Blender, exported for SketchUp and carpenters"

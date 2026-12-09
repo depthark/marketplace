@@ -1,0 +1,26 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "blender",
+  "displayName": "Blender",
+  "version": "1.0.0",
+  "description": "Blender for real-world objects: model custom furniture to exact millimetre sizes and export it for SketchUp, carpenters and other tools (DAE, FBX, OBJ, GLB), checked by re-import.",
+  "suggestedPrompts": [
+    "Model a 1200 x 600 x 2400 mm wardrobe with two doors and export it for SketchUp",
+    "Make this kitchen unit 100 mm narrower and re-export it",
+    "Can I open this Blender furniture in SketchUp?"
+  ],
+  "author": {
+    "name": "Lukas Chylik",
+    "url": "https://github.com/depthark"
+  },
+  "homepage": "https://github.com/depthark/marketplace/tree/main/plugins/blender",
+  "repository": "https://github.com/depthark/marketplace",
+  "license": "MIT",
+  "keywords": [
+    "blender",
+    "furniture",
+    "sketchup",
+    "collada",
+    "3d"
+  ]
+}
