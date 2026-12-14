@@ -1,6 +1,6 @@
 ---
 name: show-agentic-setup
-description: Report every agentic tool installed on this machine and how it is wired — CLI and desktop apps with versions, plugins, skills, MCP servers, and hooks — then flag duplication, drift, and available updates. Use when the user asks what AI tooling is installed, which MCP servers or hooks are configured, where a skill comes from, why a skill or plugin behaves unexpectedly, or asks to audit / clean up / update their agent setup — including whether Herdr (hc) or the RondoFlow checkout and its dependencies have updates. Triggers include "show my agentic setup", "what AI tools do I have", "which MCP servers are configured", "what hooks are installed", "audit my skills", "am I running duplicates", "is herdr up to date", "does rondoflow need updating".
+description: Report every agentic tool installed on this machine and how it is wired — CLI and desktop apps with versions, plugins, skills, MCP servers, and hooks — then flag duplication, drift, and available updates. Use when the user asks what AI tooling is installed, which MCP servers or hooks are configured, where a skill comes from, why a skill or plugin behaves unexpectedly, or asks to audit / clean up / update their agent setup — including whether the RondoFlow checkout and its dependencies have updates. Triggers include "show my agentic setup", "what AI tools do I have", "which MCP servers are configured", "what hooks are installed", "audit my skills", "am I running duplicates", "does rondoflow need updating".
 ---
 
 # show-agentic-setup
@@ -11,8 +11,7 @@ Linux and Windows** with Python 3.8+ (standard library only): every path is
 built from the home folder and the OS's own config locations (`~/Library/Application
 Support`, `%APPDATA%` / `%LOCALAPPDATA%`, `$XDG_CONFIG_HOME` / `$XDG_DATA_HOME`),
 never hard-coded. The only network
-lookups are read-only update checks (`brew outdated`, Herdr's release
-manifests, the azd extension registry, `git ls-remote` and `npm outdated` for
+lookups are read-only update checks (`brew outdated`, the azd extension registry, `git ls-remote` and `npm outdated` for
 RondoFlow); `--no-net`
 skips all of them.
 
@@ -34,7 +33,7 @@ Flags:
 |---|---|
 | `--markdown` / `-m` | emit markdown tables instead of ANSI — **use this when reporting to a user** |
 | `--no-sizes` | skip measuring config dirs (much faster) |
-| `--no-net` | skip every network check (`brew outdated`, Herdr releases, azd registry, RondoFlow upstream + `npm outdated`) |
+| `--no-net` | skip every network check (`brew outdated`, azd registry, RondoFlow upstream + `npm outdated`) |
 
 Run it from the project the user cares about — project-scoped skills, MCP
 servers and hooks are read relative to the current working directory.
@@ -47,20 +46,19 @@ suggested change is printed for the user to approve.
 1. **CLI tools** — Claude Code, Codex, Copilot CLI, gh, Gemini, Antigravity CLI
    (`agy`), Cursor Agent, OpenCode, Aider, Goose, Droid, CodeRabbit, Spec Kit
    (`specify`, version read from `uv tool list`), RTK, Agent Browser, Agent
-   Desktop, Herdr Core (`hc`), Herdr CLI (`herdr`), llama.cpp, Azure Developer CLI (`azd`), plus
+   Desktop, Rex (`rex`), llama.cpp, Azure Developer CLI (`azd`), plus
    node/bun/pnpm, with resolved version and path
 2. **Desktop apps** — Claude, ChatGPT, Codex, Cursor, Windsurf, VS Code, GitHub
-   Copilot, Zed, Warp, Antigravity, Ollama, LM Studio, Herdr. macOS: `Info.plist`
+   Copilot, Zed, Warp, Antigravity, Ollama, LM Studio, Rex. macOS: `Info.plist`
    of each `.app`; Windows: the Uninstall registry keys plus MSIX/Store packages
    (`Get-AppxPackage`); Linux: `.desktop` launchers (system, user, Flatpak, Snap)
 3. **AI editor extensions** — Copilot/Claude/Cline/Continue-style extensions in
    VS Code, Cursor, Windsurf
 4. **Config directories** — `~/.claude`, `~/.agents`, `~/.codex`, `~/.copilot`,
    `~/.cursor`, `~/.gemini`, `~/.antigravity`, `~/.coderabbit`, `~/.pi`,
-   `~/.agent-browser`, `~/.azd`, Herdr's folders under the XDG data/config
-   homes, … with size, and a warning when a directory exists but none of its
+   `~/.agent-browser`, `~/.azd`, Rex's `~/.config/rex`, … with size, and a warning when a directory exists but none of its
    owning binaries is on PATH and no desktop app that shares it is installed
-   (`~/.codex` belongs to the Codex app too) — orphaned data. `~/.gemini` is
+   (`~/.codex` belongs to the Codex app too, `~/.config/rex` to Rex.app) — orphaned data. `~/.gemini` is
    shared: Antigravity CLI stores `antigravity-cli/` and `config/` there, so it
    is only orphaned when both `gemini` and `agy` are gone — never delete it
    while `agy` is installed
@@ -95,9 +93,7 @@ suggested change is printed for the user to approve.
 10. **Homebrew** (macOS and Linux; empty where there is no `brew`) — installed
     version and up-to-date state for packages relevant to agent tooling, plus any
     outdated package regardless of relevance
-11. **Updates** — Claude Code self-update state, skill lockfile age, Herdr Core
-    and Herdr app vs `releases.herdr.dev/{core,app}/latest.json` (also flags an
-    app that needs a newer core than `hc` provides), azd vs its own
+11. **Updates** — Claude Code self-update state, skill lockfile age, azd vs its own
     `~/.azd/update-check.json`, and each azd extension vs the azd registry
     (`aka.ms/azd/extensions/registry`)
 12. **RondoFlow** — found from the cwd (or any parent), else
@@ -150,7 +146,6 @@ It detects:
 - **Empty hook stubs** — e.g. `"PostToolUse": []`
 - **RTK installed but not hooked** into Claude Code
 - **Orphaned config dirs** — data for a tool that is no longer installed
-- **Herdr behind** — `hc` or the Herdr app older than the latest release
 - **RondoFlow upstream** — new commits on the tracked branch
 - **RondoFlow Prisma client missing** — the server will not start until
   `npm run generate`
@@ -217,8 +212,6 @@ After the tables:
    - azd extensions: `azd extension update --all`; azd itself:
      `curl -fsSL https://aka.ms/install-azd.sh | bash` (Homebrew's `azure/azd`
      tap also works when ghcr.io is reachable; on Windows `winget upgrade microsoft.azd`)
-   - Herdr Core: `hc update` (terminals keep running). The Herdr app updates
-     from inside the app or by re-installing; do not try to script it
    - RondoFlow upstream: `git pull && npm install && npm run db:migrate` — only
      with a clean working tree; otherwise ask first
    - RondoFlow minor/patch deps: the printed `npm update -ws …` command, then

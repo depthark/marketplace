@@ -312,8 +312,7 @@ CLI_TOOLS = [
     ("RTK",             "rtk",       ["--version"]),
     ("Agent Browser",   "agent-browser", ["--version"]),
     ("Agent Desktop",   "agent-desktop", ["--version"]),
-    ("Herdr Core",      "hc",        ["--version"]),
-    ("Herdr CLI",       "herdr",     ["--version"]),
+    ("Rex",             "rex",       ["version"]),
     ("llama.cpp",       "llama-cli", ["--version"]),
     ("Azure Dev CLI",   "azd",       ["version"]),
     ("Node",            "node",      ["--version"]),
@@ -357,7 +356,7 @@ def scan_clis():
 # ─────────────────────────── 2. desktop apps ───────────────────────────
 APPS = [
     "Claude", "ChatGPT", "Codex", "Cursor", "Windsurf", "Visual Studio Code",
-    "GitHub Copilot", "Zed", "Warp", "Antigravity", "Ollama", "LM Studio", "Herdr",
+    "GitHub Copilot", "Zed", "Warp", "Antigravity", "Ollama", "LM Studio", "Rex",
 ]
 
 
@@ -492,9 +491,7 @@ CONFIG_DIRS = [
     (H / ".opencode", "OpenCode",     "opencode"),
     (H / ".pi",      "Pi",            "pi"),
     (H / ".agent-browser", "Agent Browser", "agent-browser"),
-    (DATA_HOME / "herdr-core", "Herdr Core", "hc"),
-    (CONFIG_HOME / "herdr-core", "Herdr Core", "hc"),
-    (CONFIG_HOME / "herdr", "Herdr CLI", "herdr"),
+    (CONFIG_HOME / "rex", "Rex",      "rex"),
     (H / ".azd",     "Azure Dev CLI (azd)", "azd"),
     (CONFIG_HOME / "github-copilot", "Copilot (editor)", None),
     (LOCALAPPDATA / "github-copilot", "Copilot (editor)", None),
@@ -502,7 +499,8 @@ CONFIG_DIRS = [
 
 
 # Desktop apps that keep their data in a CLI's config directory.
-CONFIG_DIR_APPS = {".codex": ("Codex",), ".gemini": ("Antigravity",), ".antigravity": ("Antigravity",)}
+CONFIG_DIR_APPS = {".codex": ("Codex",), ".gemini": ("Antigravity",), ".antigravity": ("Antigravity",),
+                   "rex": ("Rex",)}
 
 
 def scan_config_dirs(apps=frozenset()):
@@ -1038,7 +1036,6 @@ def scan_updates():
         dates = sorted({(v or {}).get("updatedAt", "")[:10] for v in lock["skills"].values()})
         rows.append(["agent skills", f"{len(lock['skills'])} tracked",
                      f"last updated {dates[-1] if dates else '?'}", "npx skills update --global --yes"])
-    rows.extend(herdr_update_rows())
     rows.extend(azd_update_rows())
     table(["SCOPE", "ITEM", "STATE", "COMMAND"], rows, "Updates available")
 
@@ -1084,43 +1081,12 @@ def azd_update_rows():
     return rows
 
 
-HERDR_RELEASES = "https://releases.herdr.dev"
-
-
 def _update_state(installed, latest):
     if not latest:
         return "latest unknown" + (" (--no-net)" if NO_NET else "")
     if vtuple(installed) >= vtuple(latest):
         return f"current ({installed})"
     return f"{installed} -> {latest}"
-
-
-def herdr_update_rows():
-    """Herdr Core (hc) and the Herdr desktop app, checked against releases.herdr.dev."""
-    rows = []
-    if shutil.which("hc"):
-        installed = re.sub(r"^hc\s+", "", first_line(run(["hc", "--version"])) or "?")
-        latest = (fetch_json(f"{HERDR_RELEASES}/core/latest.json") or {}).get("version")
-        rows.append(["Herdr Core", "hc", _update_state(installed, latest), "hc update"])
-        if latest and vtuple(installed) < vtuple(latest):
-            findings.append(("INFO", "herdr", f"Herdr Core {installed} is behind {latest}",
-                             "hc update   # terminals keep running"))
-    app = next((r / "Herdr.app" for r in (Path("/Applications"), H / "Applications")
-                if (r / "Herdr.app").is_dir()), None)
-    if app:
-        installed = app_version(app)
-        manifest = fetch_json(f"{HERDR_RELEASES}/app/latest.json") or {}
-        latest = manifest.get("version")
-        rows.append(["Herdr app", "desktop", _update_state(installed, latest), "update from inside Herdr"])
-        if latest and vtuple(installed) < vtuple(latest):
-            findings.append(("INFO", "herdr", f"Herdr app {installed} is behind {latest}",
-                             "re-install Herdr.app or accept its in-app update (casks/apps may need a restart)"))
-        core_min = manifest.get("core_min")
-        hc_ver = re.sub(r"^hc\s+", "", first_line(run(["hc", "--version"])) or "") if shutil.which("hc") else ""
-        if core_min and hc_ver and vtuple(hc_ver) < vtuple(core_min):
-            findings.append(("WARN", "herdr", f"Herdr app needs core >= {core_min}, installed hc is {hc_ver}",
-                             "hc update"))
-    return rows
 
 
 # ─────────────────────────── 11. RondoFlow ───────────────────────────
