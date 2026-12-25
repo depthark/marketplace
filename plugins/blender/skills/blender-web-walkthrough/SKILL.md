@@ -31,6 +31,11 @@ description: >-
   a smooth edge (bend below about 40°), or round things lose slices: half a boiler, wedges of the water in a tub.
   Rooms in a building far from the house need points as dense as the rooms of the house. Look at round objects from
   close up in the exported model, not in the Blender scene.
+- Thinning meshes for the web tears slim round parts (fan grilles, rings, wires) even within a tolerance of a millimetre.
+  Leave them out by material, and look at them from close up in the *exported* file. If the baked scene still has them
+  whole, repeat only the export.
+- Ground that is shaped to follow a path or slabs can rise through a step, a mat or a threshold beside it. Limit its height
+  there and check with a ray from above that it stays a few centimetres below.
 - Doors that move uncover jambs, floors and wall ends. Keep the faces around every door even if the closed door
   hides them, or holes appear when it opens.
 - Always draw thin glass seen from afar; sampling misses it. Test visibility from the edge of rooms and with
@@ -47,6 +52,13 @@ description: >-
 ## Speed of the pipeline
 Exports and bakes that take an hour usually keep the graphics card idle. See the skill `blender-gpu-performance`; on a
 house with 2.2 million triangles the search for visible faces went from 26 minutes to 2.4 with the same result.
+
+## Always the newest version, also on phones
+- Give model, light and program names with a hash of their content and cache those for ever; send the **page** itself with
+  `Cache-Control: no-store`. Then old and new files can never mix, and all times of day use the same model.
+- Phones keep a page open in memory for days. When it becomes visible again (`visibilitychange`, `pageshow` with
+  `persisted`), fetch the page with `cache: 'no-store'`, compare the name of its program and reload if it changed. Remember
+  the version in `sessionStorage`, so that it reloads once and never for ever; ignore errors (offline, logged out).
 
 ## Before publishing
 Walk every room by script and by hand, open and close everything that moves, in every time of day; check the size of

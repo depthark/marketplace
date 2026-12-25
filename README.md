@@ -11,7 +11,7 @@ package per plugin, built on [Agent Plugins 1.0](https://agent-plugins.org/speci
 | [**notion**](plugins/notion/README.md) | Read and edit Notion through the desktop app with Computer Use, plus the Notion → Jira → MR triage flow | 3 | 1 | `1.0.0` |
 | [**general**](plugins/general/README.md) | General agent tooling: audit of your local agentic setup on macOS, Linux and Windows | 1 | — | `1.1.1` |
 | [**mkv-tools**](plugins/mkv-tools/README.md) | Inspect and remux MKV tracks, pack subtitles in, translate subtitles like a subtitler; no re-encode | 2 | — | `1.0.0` |
-| [**blender**](plugins/blender/README.md) | Exact-size custom furniture for SketchUp and carpenters, large scenes built and checked by scripts, walkthroughs for the browser, fast GPU renders and bakes | 4 | — | `1.2.0` |
+| [**blender**](plugins/blender/README.md) | Exact-size custom furniture for SketchUp and carpenters, large scenes built and checked by scripts, walkthroughs for the browser, fast GPU renders and bakes | 4 | — | `1.3.0` |
 
 ### Skills and agents
 

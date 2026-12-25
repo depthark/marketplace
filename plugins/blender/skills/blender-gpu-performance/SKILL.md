@@ -22,6 +22,7 @@ python <skill dir>/scripts/gpu_watch.py -- blender -b scene.blend --factory-star
 | Card above 90 % | It really computes | 3: fewer samples, less work |
 | Card in short spikes, processor full | The scene is prepared again and again | 2 |
 | Card at 0 %, processor full from the start | Cycles runs on the CPU | set the device, below |
+| Card at 0 %, one core busy | Blender does something it can do on one core only (unwrapping, packing, joining, modifiers, export) | 4 |
 | Card memory nearly full | Too many Blenders at once | fewer workers |
 
 Then time the parts **inside** the job (render only, write, load, own numpy) over 5–10 pictures. The guess is often
@@ -67,7 +68,21 @@ scene.cycles.device = 'GPU'
 - Bake only what is seen, at the density it is seen. Lower `max_bounces` only after a comparison.
 - When one job already keeps the card above 90 %, a second one beside it only slows both down.
 
-## 4. Prove it
+## 4. The card has nothing to do: share the single-core steps
+Unwrapping, packing of UV islands, joining, booleans and exporters use one core and never the card. A long job is often
+mostly this. Print the time of every step, tell the user which steps cannot use the card, and share out the slow ones:
+- Start the same script again as 3 helper Blenders (`subprocess.Popen([bpy.app.binary_path, '-b', bpy.data.filepath, …, '--helper'])`)
+  and let the parent work too. Each takes the next free item by creating a file `ITEM.busy` with `os.O_CREAT | os.O_EXCL`:
+  no list to divide beforehand, and the largest items go first.
+- A helper writes its result with numpy under a temporary name and renames it when complete; the parent waits for all,
+  stops if one ends with an error (`--python-exit-code 1`) and loads the arrays with `foreach_set`.
+- Works only if every Blender builds the same meshes in the same order: sort before joining.
+  Unwrapping 20 rooms went from 243 s to 96 s with identical coordinates; the largest room sets the limit.
+- `pack_islands` with `shape_method='CONVEX'` is slow for many islands; keep it for rooms where the denser layout is worth it.
+- Count on about 1.5 GB of memory per helper. Do this while the card is idle, not beside a bake.
+- Repeat only the step that changed. A fault made by the web export needs no new bake.
+
+## 5. Prove it
 Keep the old result and compare: identical arrays for counting, difference per pixel for pictures. If a clever new
 method disagrees with the old one, check some disputed items with an independent calculation (`BVHTree.ray_cast`) before
 believing either.
