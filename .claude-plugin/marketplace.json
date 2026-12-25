@@ -68,15 +68,17 @@
     {
       "name": "blender",
       "source": "./plugins/blender",
-      "version": "1.0.0",
-      "description": "Blender for real-world objects: model custom furniture to exact millimetre sizes and export it for SketchUp, carpenters and other tools (DAE, FBX, OBJ, GLB), checked by re-import.",
+      "version": "1.1.0",
+      "description": "Blender for real-world objects and scenes: exact-size furniture exported for SketchUp and carpenters, large scenes built and checked by scripts, and smooth walkthroughs for the browser.",
       "category": "design",
       "keywords": [
         "blender",
         "furniture",
         "sketchup",
         "collada",
-        "3d"
+        "3d",
+        "walkthrough",
+        "gltf"
       ]
     }
   ]

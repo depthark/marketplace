@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "blender",
-  "version": "1.0.0",
-  "description": "Blender for real-world objects: model custom furniture to exact millimetre sizes and export it for SketchUp, carpenters and other tools (DAE, FBX, OBJ, GLB), checked by re-import.",
+  "version": "1.1.0",
+  "description": "Blender for real-world objects and scenes: exact-size furniture exported for SketchUp and carpenters, large scenes built and checked by scripts, and smooth walkthroughs for the browser.",
   "author": {
     "name": "Lukas Chylik",
     "url": "https://github.com/depthark"
@@ -15,14 +15,16 @@
     "furniture",
     "sketchup",
     "collada",
-    "3d"
+    "3d",
+    "walkthrough",
+    "gltf"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Blender",
-        "shortDescription": "Exact-size furniture in Blender, exported for SketchUp",
-        "longDescription": "Blender for real-world objects: model custom furniture to exact millimetre sizes and export it for SketchUp, carpenters and other tools (DAE, FBX, OBJ, GLB), checked by re-import.",
+        "shortDescription": "Exact-size furniture, scripted scenes and web walkthroughs",
+        "longDescription": "Blender for real-world objects and scenes: exact-size furniture exported for SketchUp and carpenters, large scenes built and checked by scripts, and smooth walkthroughs for the browser.",
         "developerName": "Lukas Chylik",
         "category": "Design",
         "websiteURL": "https://github.com/depthark/marketplace/tree/main/plugins/blender",

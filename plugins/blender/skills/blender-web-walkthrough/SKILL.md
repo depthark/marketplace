@@ -1,0 +1,43 @@
+---
+name: blender-web-walkthrough
+description: >-
+  Turn a Blender house, room or garden into a first-person walkthrough for the browser (three.js) that
+  stays smooth on phones and tablets: baked light, merged meshes, hidden faces removed, visibility per
+  place, moving doors, day and evening, touch, keyboard and game controller. Use when the user wants to
+  walk through a Blender scene on the web, when such a page stutters, flickers, is too large, shows holes
+  or black surfaces, or when baking lightmaps for glTF.
+---
+
+# Blender scene → walkthrough in the browser
+
+## Pipeline
+1. **Prepare**: put aside what is only for photos (blades of grass, hair, tiny props) with a custom property.
+2. **Reduce**: cut the geometry at room borders, drop faces nobody can see from where one can walk, merge by
+   room + material. Keep everything that moves (doors, gates, blinds) as separate nodes with stable names.
+3. **Bake** light with Cycles into lightmaps for large surfaces, per vertex for dense meshes (plants, cushions).
+   Bake each time of day separately; lamps, strips and flames stay emissive materials that the viewer switches.
+4. **Export** glTF, quantize and compress textures (WebP/KTX2), split so that no file passes the limit of the host.
+5. **Visibility**: from each standing place record which meshes can be seen and draw only those.
+6. **Measure**: frame time on a slow device or with CPU throttling, flicker along the walk, size of the download.
+
+## Rules learned the hard way
+- See-through and mirror-like materials get no baked light. Opaque glass must have alpha 1, or it is treated as
+  see-through and turns black or grey.
+- Surfaces in one plane flicker far more than in Cycles: keep 1.5 mm between them, or part them in the export
+  script, and keep the near plane as far as the walls allow (stop the walker about 17 cm from them).
+- Doors that move uncover jambs, floors and wall ends. Keep the faces around every door even if the closed door
+  hides them, or holes appear when it opens.
+- Always draw thin glass seen from afar; sampling misses it. Test visibility from the edge of rooms and with
+  doors both open and closed, and compare each view with everything switched on.
+- Render on demand. Cap the pixel ratio (about 1.5–2) and lower it when frames get slow; clamp the time step after a
+  pause.
+- The height of the eyes comes from a grid of the ground, not from collision with the meshes: cheap, and stairs and
+  slopes just work. Test that every named room starts on a free cell.
+- Emissive surfaces need lower strength in the browser than in Cycles, or the tone mapping turns them white.
+- **Game controller** (Gamepad API, also on iPad): it appears only after a button press; read it every frame; treat
+  triggers as analogue (`value > 0.3`) because `pressed` differs between browsers; make turning speed depend on
+  how far the stick is pushed; act on the change of a button, not on its state. Show the buttons on screen.
+
+## Before publishing
+Walk every room by script and by hand, open and close everything that moves, in every time of day; check the size of
+each file against the host's limit; name the licences of borrowed models on the page.

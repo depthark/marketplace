@@ -1,0 +1,3 @@
+interface:
+  display_name: "Blender web walkthrough"
+  short_description: "Blender scene to a smooth walkthrough in the browser"
