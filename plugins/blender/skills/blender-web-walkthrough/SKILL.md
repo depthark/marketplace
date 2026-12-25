@@ -31,9 +31,10 @@ description: >-
   a smooth edge (bend below about 40°), or round things lose slices: half a boiler, wedges of the water in a tub.
   Rooms in a building far from the house need points as dense as the rooms of the house. Look at round objects from
   close up in the exported model, not in the Blender scene.
-- Thinning meshes for the web tears slim round parts (fan grilles, rings, wires) even within a tolerance of a millimetre.
-  Leave them out by material, and look at them from close up in the *exported* file. If the baked scene still has them
-  whole, repeat only the export.
+- Slim round parts (fan grilles, rings, wires) that look torn in the browser but whole in the baked scene: suspect rounding
+  of positions before thinning. With one quantization volume per mesh the step is the size of the mesh / 65,536 (or / 32,767),
+  so a mesh that also holds distant hills moves points by centimetres. Print the node scale of the exported file; give
+  everything much smaller than its mesh a mesh of its own before quantizing, then repeat only the export.
 - Ground that is shaped to follow a path or slabs can rise through a step, a mat or a threshold beside it. Limit its height
   there and check with a ray from above that it stays a few centimetres below.
 - Doors that move uncover jambs, floors and wall ends. Keep the faces around every door even if the closed door
