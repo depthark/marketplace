@@ -11,7 +11,7 @@ package per plugin, built on [Agent Plugins 1.0](https://agent-plugins.org/speci
 | [**notion**](plugins/notion/README.md) | Read and edit Notion through the desktop app with Computer Use, plus the Notion → Jira → MR triage flow | 3 | 1 | `1.0.0` |
 | [**general**](plugins/general/README.md) | General agent tooling: audit of your local agentic setup on macOS, Linux and Windows | 1 | — | `1.1.1` |
 | [**mkv-tools**](plugins/mkv-tools/README.md) | Inspect and remux MKV tracks, pack subtitles in, translate subtitles like a subtitler; no re-encode | 2 | — | `1.0.0` |
-| [**blender**](plugins/blender/README.md) | Exact-size custom furniture for SketchUp and carpenters, large scenes built and checked by scripts, walkthroughs for the browser | 3 | — | `1.1.0` |
+| [**blender**](plugins/blender/README.md) | Exact-size custom furniture for SketchUp and carpenters, large scenes built and checked by scripts, walkthroughs for the browser, fast GPU renders and bakes | 4 | — | `1.2.0` |
 
 ### Skills and agents
 
@@ -28,6 +28,7 @@ package per plugin, built on [Agent Plugins 1.0](https://agent-plugins.org/speci
 | blender | Skill | `furniture-to-sketchup` | Furniture modelled to the millimetre in Blender, exported as DAE/FBX/OBJ/GLB for SketchUp or a carpenter, verified by re-import | ✅ | ✅ | ✅ | ✅ |
 | blender | Skill | `blender-scene-scripts` | Large scenes built by Python scripts: trial builds, contact sheets, a checker for flickering faces, missing textures and unlinked objects, known Blender 5 traps | ✅ | ✅ | ✅ | ✅ |
 | blender | Skill | `blender-web-walkthrough` | Blender house or garden as a smooth first-person walkthrough in the browser: baked light, visibility, moving doors, game controller | ✅ | ✅ | ✅ | ✅ |
+| blender | Skill | `blender-gpu-performance` | Slow Blender renders, bakes and exports: find out why the graphics card idles, fix it, prove the result is the same | ✅ | ✅ | ✅ | ✅ |
 
 In Claude Code and Copilot, plugin skills and agents are namespaced by plugin, for example
 `css:css-first` or `notion:notion-reader`. Codex has no plugin agents.
@@ -79,7 +80,7 @@ agy plugin install https://github.com/depthark/marketplace/tree/main/plugins/<pl
 ```sh
 npx skills add depthark/marketplace --skill css-first
 npx skills add depthark/marketplace --skill mkv-tracks --skill mkv-subtitle-translate
-npx skills add depthark/marketplace --skill furniture-to-sketchup --skill blender-scene-scripts --skill blender-web-walkthrough
+npx skills add depthark/marketplace --skill furniture-to-sketchup --skill blender-scene-scripts --skill blender-web-walkthrough --skill blender-gpu-performance
 ```
 
 ## Compatibility

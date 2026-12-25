@@ -1,0 +1,3 @@
+interface:
+  display_name: "Blender GPU performance"
+  short_description: "Find what keeps the graphics card idle and fix it"

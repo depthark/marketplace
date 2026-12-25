@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "blender",
-  "version": "1.1.0",
-  "description": "Blender for real-world objects and scenes: exact-size furniture exported for SketchUp and carpenters, large scenes built and checked by scripts, and smooth walkthroughs for the browser.",
+  "version": "1.2.0",
+  "description": "Blender for real-world objects and scenes: exact-size furniture exported for SketchUp and carpenters, large scenes built and checked by scripts, smooth walkthroughs for the browser, and slow renders and bakes made fast on the graphics card.",
   "author": {
     "name": "Lukas Chylik",
     "url": "https://github.com/depthark"
@@ -24,7 +24,7 @@
       "interface": {
         "displayName": "Blender",
         "shortDescription": "Exact-size furniture, scripted scenes and web walkthroughs",
-        "longDescription": "Blender for real-world objects and scenes: exact-size furniture exported for SketchUp and carpenters, large scenes built and checked by scripts, and smooth walkthroughs for the browser.",
+        "longDescription": "Blender for real-world objects and scenes: exact-size furniture exported for SketchUp and carpenters, large scenes built and checked by scripts, smooth walkthroughs for the browser, and slow renders and bakes made fast on the graphics card.",
         "developerName": "Lukas Chylik",
         "category": "Design",
         "websiteURL": "https://github.com/depthark/marketplace/tree/main/plugins/blender",

@@ -27,6 +27,10 @@ The .blend is a build product: change the script, run it again, never repair the
 - **Flicker (z-fighting)**: keep surfaces that face the same way at least 1.5 mm apart (3 mm or more outdoors).
   Typical culprits: prints, mirrors, labels, trims that end exactly at the edge of an opening, floors under
   floors. Cycles may hide it; a web viewer never does.
+- **Overlaps**: two solids may cross, but never share a face. Let one end 1–2 mm inside the other, or cut it. A panel
+  on a wall gets its own thickness; a patch on a floor is raised, not laid at the same height. Faces that lie on each
+  other but look in opposite directions are harmless only when both have back-face culling.
+- Things that open (doors, gates, drawers) are checked in both end positions, for crossing walls, frames and furniture.
 - **Trims and linings** must reach a few millimetres past the edge they cover, or the wall behind shows.
 - **Terrain**: make one function `ground(x, y)` and place everything with it. Blend levelled places in with a
   smooth step. When several levelled places overlap, the last one wins, so an object can end up on a
@@ -51,6 +55,9 @@ The .blend is a build product: change the script, run it again, never repair the
 - With `--factory-startup` Cycles falls back to the CPU: set `compute_device_type` and enable the devices in the script.
 - Old pictures in a reused output folder look like new ones. Use a new folder per trial.
 - Windows: a path like `/tmp/x` from Git Bash means nothing inside Python; pass paths as arguments.
+
+## Too slow?
+Use the skill `blender-gpu-performance`: it finds out whether the graphics card or the processor is the brake.
 
 ## Verify
 Name what you looked at: the SUMMARY line of the checker, and each camera on the sheet. If a view was not

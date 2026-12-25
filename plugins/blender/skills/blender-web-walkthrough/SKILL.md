@@ -23,8 +23,14 @@ description: >-
 ## Rules learned the hard way
 - See-through and mirror-like materials get no baked light. Opaque glass must have alpha 1, or it is treated as
   see-through and turns black or grey.
-- Surfaces in one plane flicker far more than in Cycles: keep 1.5 mm between them, or part them in the export
-  script, and keep the near plane as far as the walls allow (stop the walker about 17 cm from them).
+- Surfaces in one plane flicker far more than in Cycles: keep 1.5 mm between them. Part the rest in the export script:
+  group faces by normal and distance from the origin (within 1 mm), find groups in which *different* objects cover the same
+  spot on a 3 cm grid, and move the smaller object forward along the normal by 1.2 mm per layer; the largest stays.
+  Do it before baking, so that light and geometry agree. Keep the near plane as far as the walls allow (stop the walker about 17 cm from them).
+- Standing places are only a sample. After dropping hidden faces, take back every face that continues a seen one over
+  a smooth edge (bend below about 40°), or round things lose slices: half a boiler, wedges of the water in a tub.
+  Rooms in a building far from the house need points as dense as the rooms of the house. Look at round objects from
+  close up in the exported model, not in the Blender scene.
 - Doors that move uncover jambs, floors and wall ends. Keep the faces around every door even if the closed door
   hides them, or holes appear when it opens.
 - Always draw thin glass seen from afar; sampling misses it. Test visibility from the edge of rooms and with
@@ -37,6 +43,10 @@ description: >-
 - **Game controller** (Gamepad API, also on iPad): it appears only after a button press; read it every frame; treat
   triggers as analogue (`value > 0.3`) because `pressed` differs between browsers; make turning speed depend on
   how far the stick is pushed; act on the change of a button, not on its state. Show the buttons on screen.
+
+## Speed of the pipeline
+Exports and bakes that take an hour usually keep the graphics card idle. See the skill `blender-gpu-performance`; on a
+house with 2.2 million triangles the search for visible faces went from 26 minutes to 2.4 with the same result.
 
 ## Before publishing
 Walk every room by script and by hand, open and close everything that moves, in every time of day; check the size of

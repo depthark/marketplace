@@ -1,7 +1,7 @@
 {
   "name": "blender",
-  "version": "1.1.0",
-  "description": "Blender for real-world objects and scenes: exact-size furniture exported for SketchUp and carpenters, large scenes built and checked by scripts, and smooth walkthroughs for the browser.",
+  "version": "1.2.0",
+  "description": "Blender for real-world objects and scenes: exact-size furniture exported for SketchUp and carpenters, large scenes built and checked by scripts, smooth walkthroughs for the browser, and slow renders and bakes made fast on the graphics card.",
   "author": {
     "name": "Lukas Chylik",
     "url": "https://github.com/depthark"
