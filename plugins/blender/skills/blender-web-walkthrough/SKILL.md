@@ -39,10 +39,15 @@ description: >-
   there and check with a ray from above that it stays a few centimetres below.
 - Doors that move uncover jambs, floors and wall ends. Keep the faces around every door even if the closed door
   hides them, or holes appear when it opens.
+- Every way out has to stay free: furniture, plants and curtains in front of a French window block it although it looks open. Have the
+  export print, for each door, whether a line of standing places leads through it, and walk through all of them by script.
+- Take the reflection panorama of a room with everything movable hidden. A point inside a parked car gives a black room.
 - Always draw thin glass seen from afar; sampling misses it. Test visibility from the edge of rooms and with
   doors both open and closed, and compare each view with everything switched on.
 - Render on demand. Cap the pixel ratio (about 1.5–2) and lower it when frames get slow; clamp the time step after a
   pause.
+- Phones run out of **memory**, not only of speed: day and evening light maps together can make the browser reload the page. Give phones
+  maps of half the size, and keep the place and direction in `sessionStorage`, so that a reload goes on where one stood.
 - The height of the eyes comes from a grid of the ground, not from collision with the meshes: cheap, and stairs and
   slopes just work. Test that every named room starts on a free cell.
 - Emissive surfaces need lower strength in the browser than in Cycles, or the tone mapping turns them white.
@@ -60,6 +65,10 @@ house with 2.2 million triangles the search for visible faces went from 26 minut
 - Phones keep a page open in memory for days. When it becomes visible again (`visibilitychange`, `pageshow` with
   `persisted`), fetch the page with `cache: 'no-store'`, compare the name of its program and reload if it changed. Remember
   the version in `sessionStorage`, so that it reloads once and never for ever; ignore errors (offline, logged out).
+- Make the same check when the page starts: a browser that threw the page away may open an old stored copy of it.
+
+## Looks
+Flat lawns, blocky evening walls, wishes like bloom or reflections: skill `blender-web-realism`.
 
 ## Before publishing
 Walk every room by script and by hand, open and close everything that moves, in every time of day; check the size of

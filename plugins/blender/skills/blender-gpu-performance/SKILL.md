@@ -67,6 +67,10 @@ scene.cycles.device = 'GPU'
 - Bake objects of one room joined, in one call: every call has a fixed start (1.7 s in a house of 2.2 million triangles).
 - Bake only what is seen, at the density it is seen. Lower `max_bounces` only after a comparison.
 - When one job already keeps the card above 90 %, a second one beside it only slows both down.
+- Look at free graphics memory and RAM before a long job. A local language model can hold 9 GB of the card and 20 GB of RAM while it does
+  nothing: helpers then end without a result, or everything runs from slow memory. Ask before stopping somebody's program, stop it the
+  way its supervisor offers (or it is back in seconds), and start it again afterwards.
+- `use_persistent_data` keeps scenes on the card between pictures. Use it only with several gigabytes free.
 
 ## 4. The card has nothing to do: share the single-core steps
 Unwrapping, packing of UV islands, joining, booleans and exporters use one core and never the card. A long job is often
